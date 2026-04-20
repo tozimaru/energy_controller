@@ -187,8 +187,12 @@ class IntradayOptimizer:
         Adjusts forecast by the observed deviation.
         """
         cap = config.battery.capacity_kwh
-        remaining_steps = [f for f in self.forecast_buffer
-                          if f["timestamp"] > datetime.now().isoformat()]
+
+        # Use simulation hour to determine remaining steps, not wall-clock time.
+        # The forecast timestamps are 15-min intervals starting at midnight.
+        # Step index = hour * 4, so we take all steps after that index.
+        cutoff_idx = int(hour * 4)
+        remaining_steps = self.forecast_buffer[cutoff_idx:]
 
         if not remaining_steps:
             return {"min_soc": soc, "end_soc": soc, "grid_events": 0,
@@ -202,11 +206,13 @@ class IntradayOptimizer:
         min_soc = soc
         trajectory = [soc]
         grid_events = 0
+        peak_grid_events = 0
 
-        for step in remaining_steps:
+        for idx, step in enumerate(remaining_steps):
             solar = step["solar_forecast_kw"] * solar_correction
             load = step["load_forecast_kw"] * load_correction
             net = solar - load
+            step_hour = (cutoff_idx + idx) * 0.25
 
             if net >= 0:
                 charge = min(net * 0.25 * config.battery.charge_efficiency,
@@ -219,6 +225,8 @@ class IntradayOptimizer:
                     projected_soc -= drain / cap * 100
                 else:
                     grid_events += 1
+                    if config.tariff.peak_start <= step_hour < config.tariff.peak_end:
+                        peak_grid_events += 1
                     projected_soc = config.battery.soc_min_pct
 
             projected_soc = max(config.battery.soc_min_pct, min(config.battery.soc_max_pct, projected_soc))
@@ -229,6 +237,7 @@ class IntradayOptimizer:
             "min_soc": round(min_soc, 1),
             "end_soc": round(projected_soc, 1),
             "grid_events": grid_events,
+            "peak_grid_events": peak_grid_events,
             "trajectory": trajectory,
             "hours_remaining": len(remaining_steps) * 0.25,
             "solar_correction_applied": round(solar_correction, 3),
@@ -241,38 +250,50 @@ class IntradayOptimizer:
 
         min_soc = projection["min_soc"]
         grid_events = projection["grid_events"]
+        peak_grid = projection.get("peak_grid_events", 0)
+        offpeak_grid = grid_events - peak_grid
 
-        # ── Critical: SoC will hit floor ──
-        if min_soc <= config.battery.soc_min_pct + 2 and grid_events > 0:
-            # How expensive is the grid import?
-            rate = config.tariff.peak_rate if config.tariff.peak_start <= hour < config.tariff.peak_end else config.tariff.shoulder_rate
-            est_grid_kwh = grid_events * 50  # rough estimate
-            cost = est_grid_kwh * rate
+        # ── Critical: Peak-hour grid imports (expensive) ──
+        if peak_grid > 0:
+            est_grid_kwh = peak_grid * 50
+            cost = est_grid_kwh * config.tariff.peak_rate
 
             if hour < config.tariff.peak_start:
-                # We're still in shoulder hours — act NOW before peak
                 return IntradayRecommendation(
                     action="pre_charge",
                     urgency="urgent",
-                    reason=f"Solar is underperforming and SoC is projected to hit {min_soc:.0f}% by afternoon. "
-                           f"Drawing grid power NOW during shoulder rates (${config.tariff.shoulder_rate}/kWh) "
-                           f"saves ~${cost - est_grid_kwh * config.tariff.shoulder_rate:.2f} vs waiting for peak-rate emergency import.",
+                    reason=f"Оргил цагаар сүлжээний импорт хүлээгдэж байна ({peak_grid} удаа). "
+                           f"Одоо шилжилтийн тарифаар (${config.tariff.shoulder_rate}/кВтц) цэнэглэвэл "
+                           f"~${cost - est_grid_kwh * config.tariff.shoulder_rate:.2f} хэмнэнэ.",
                     projected_min_soc=min_soc,
                     projected_grid_events=grid_events,
                     cost_impact=round(cost - est_grid_kwh * config.tariff.shoulder_rate, 2),
                     data={"recommended_charge_kwh": round(est_grid_kwh * 0.7, 0),
-                          "window": f"Now through {config.tariff.peak_start}:00"},
+                          "window": f"Одооноос {config.tariff.peak_start}:00 хүртэл"},
                 )
             else:
                 return IntradayRecommendation(
                     action="grid_import",
                     urgency="critical",
-                    reason=f"Battery will deplete to {min_soc:.0f}%. Grid import unavoidable. "
-                           f"Estimated cost: ${cost:.2f}. Consider reducing non-critical factory loads if possible.",
+                    reason=f"Оргил цагаар батерей дуусах төлөвтэй. Сүлжээний импорт зайлшгүй. "
+                           f"Таамаглалт зардал: ${cost:.2f}. Чухал бус ачааллыг бууруулах боломжтой.",
                     projected_min_soc=min_soc,
                     projected_grid_events=grid_events,
                     cost_impact=round(cost, 2),
                 )
+
+        # ── Advisory: Only off-peak/shoulder grid events (expected, cheap) ──
+        if offpeak_grid > 0:
+            est_cost = offpeak_grid * 50 * config.tariff.shoulder_rate
+            return IntradayRecommendation(
+                action="continue",
+                urgency="advisory" if offpeak_grid > 8 else "routine",
+                reason=f"Оргил бус цагаар сүлжээний импорт хүлээгдэж байна ({offpeak_grid} удаа, ~${est_cost:.1f}). "
+                       f"Оргил цагаар батерей хангалттай. Хэвийн горимд ажиллаж байна.",
+                projected_min_soc=min_soc,
+                projected_grid_events=grid_events,
+                cost_impact=0,
+            )
 
         # ── Warning: Solar significantly underperforming ──
         under_signals = [s for s in signals if s.signal_type == "solar_under" and s.magnitude_pct < -20]
@@ -282,9 +303,9 @@ class IntradayOptimizer:
                 return IntradayRecommendation(
                     action="alert",
                     urgency="advisory",
-                    reason=f"Solar generation is {abs(sig.magnitude_pct):.0f}% below forecast and trending worse. "
-                           f"Deviation has persisted for {sig.persistence_hours:.1f} hours. "
-                           f"Current projected end-of-day SoC: {projection['end_soc']:.0f}%. Monitoring closely.",
+                    reason=f"Нарны үйлдвэрлэл таамаглалаас {abs(sig.magnitude_pct):.0f}% доогуур, муудах хандлагатай. "
+                           f"Зөрүү {sig.persistence_hours:.1f} цаг үргэлжилсэн. "
+                           f"Өдрийн эцсийн SoC: {projection['end_soc']:.0f}%. Хянаж байна.",
                     projected_min_soc=min_soc,
                     projected_grid_events=grid_events,
                     cost_impact=0,
@@ -298,9 +319,8 @@ class IntradayOptimizer:
             return IntradayRecommendation(
                 action="alert",
                 urgency="advisory",
-                reason=f"Factory load is {sig.magnitude_pct:.0f}% above forecast. "
-                       f"If this persists, end-of-day SoC will be {projection['end_soc']:.0f}% "
-                       f"instead of planned.",
+                reason=f"Үйлдвэрийн ачаалал таамаглалаас {sig.magnitude_pct:.0f}% өндөр. "
+                       f"Үргэлжилбэл өдрийн эцсийн SoC {projection['end_soc']:.0f}% болно.",
                 projected_min_soc=min_soc,
                 projected_grid_events=grid_events,
                 cost_impact=0,
@@ -310,9 +330,9 @@ class IntradayOptimizer:
         return IntradayRecommendation(
             action="continue",
             urgency="routine",
-            reason=f"System operating within forecast. "
-                   f"SoC trajectory healthy — projected minimum {min_soc:.0f}%, "
-                   f"end of day {projection['end_soc']:.0f}%.",
+            reason=f"Систем таамаглалын хүрээнд ажиллаж байна. "
+                   f"SoC төлөв хэвийн — хамгийн бага {min_soc:.0f}%, "
+                   f"өдрийн эцэст {projection['end_soc']:.0f}%.",
             projected_min_soc=min_soc,
             projected_grid_events=grid_events,
             cost_impact=0,
@@ -322,7 +342,7 @@ class IntradayOptimizer:
         """Report what the system has learned about forecast bias."""
         if len(self.bias_history) < 5:
             return {"status": "learning", "samples": len(self.bias_history),
-                    "message": "Need more data to establish bias pattern."}
+                    "message": "Хэв маягийг тогтоохын тулд илүү их мэдээлэл хэрэгтэй."}
 
         recent = self.bias_history[-20:]
         mean_bias = sum(recent) / len(recent)
@@ -342,9 +362,9 @@ class IntradayOptimizer:
             "samples": len(self.bias_history),
             "correction_factor": round(1 + mean_bias / 100, 3),
             "message": (
-                f"Solar forecast has a {'positive' if mean_bias > 0 else 'negative'} bias of {abs(mean_bias):.1f}%. "
-                f"{'Forecast tends to over-predict — applying downward correction.' if mean_bias > 3 else ''}"
-                f"{'Forecast tends to under-predict — applying upward correction.' if mean_bias < -3 else ''}"
-                f"{'Forecast is well-calibrated.' if abs(mean_bias) <= 3 else ''}"
+                f"Нарны таамаглал {'эерэг' if mean_bias > 0 else 'сөрөг'} хазайлттай ({abs(mean_bias):.1f}%). "
+                f"{'Таамаглал хэт өндөр — залруулга хийж байна.' if mean_bias > 3 else ''}"
+                f"{'Таамаглал хэт бага — залруулга хийж байна.' if mean_bias < -3 else ''}"
+                f"{'Таамаглал сайн тохируулагдсан.' if abs(mean_bias) <= 3 else ''}"
             ),
         }

@@ -79,7 +79,7 @@ def _call_llm(prompt: str, interaction_type: str,
 
     start = time.time()
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with urllib.request.urlopen(req, timeout=15) as resp:
             data = json.loads(resp.read().decode())
         latency = (time.time() - start) * 1000
 
@@ -101,7 +101,7 @@ def _call_llm(prompt: str, interaction_type: str,
 
         return text
 
-    except (urllib.error.URLError, json.JSONDecodeError, KeyError) as e:
+    except (urllib.error.URLError, json.JSONDecodeError, KeyError, TimeoutError, OSError) as e:
         latency = (time.time() - start) * 1000
         log_llm_interaction(
             interaction_type=interaction_type,

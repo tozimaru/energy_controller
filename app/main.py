@@ -13,7 +13,7 @@ from app.database import init_db, get_db, log_event
 from app.battery import BatteryModel
 from app.simulator import SimulationEngine, WEATHER_ARCHETYPES
 from app.decision import DecisionEngine
-from app.scenarios import SCENARIOS, list_scenarios, get_scenario
+from app.scenarios import SCENARIOS, list_scenarios, get_scenario, get_intraday_result
 from app import weather as weather_api
 from app import llm
 from app.intraday import IntradayOptimizer
@@ -154,7 +154,8 @@ def run_decision(scenario_id: Optional[str] = None):
     else:
         return _run_sim_decision(tomorrow)
     result = engine.run(battery.state.soc_pct, solar_forecast, load_forecast, weather, satellite, multi_day, events, solar_derate)
-    result["briefing"] = llm.generate_briefing(result) if config.llm_enabled else llm.generate_static_briefing(result)
+    briefing = llm.generate_briefing(result) if config.llm_enabled else None
+    result["briefing"] = briefing or llm.generate_static_briefing(result)
     if scenario_id: result["scenario"] = {"id":scenario_id,"title":get_scenario(scenario_id).title}
     _save_decision(result); return result
 
@@ -166,7 +167,8 @@ def _run_sim_decision(tomorrow):
     wx = {"condition":wt,"label":WEATHER_ARCHETYPES[wt].name,"cloud_cover_pct":WEATHER_ARCHETYPES[wt].cloud_cover_base*100}
     md = [{"condition":w,"label":WEATHER_ARCHETYPES[w].name} for _,w in ws]
     r = engine.run(battery.state.soc_pct, sol, ld, wx, sat, md)
-    r["briefing"] = llm.generate_briefing(r) if config.llm_enabled else llm.generate_static_briefing(r)
+    briefing = llm.generate_briefing(r) if config.llm_enabled else None
+    r["briefing"] = briefing or llm.generate_static_briefing(r)
     _save_decision(r); return r
 
 def _save_decision(r):
@@ -181,48 +183,29 @@ def get_scenarios():
 
 @app.get("/api/intraday/evaluate")
 def intraday_evaluate(scenario_id: Optional[str]=None, sim_hour: float=Query(default=11.0)):
+    """Return pre-computed intraday evaluation + generated day profiles for the chart."""
+    if not scenario_id:
+        raise HTTPException(400, "scenario_id required")
+    result = get_intraday_result(scenario_id)
+    if not result:
+        raise HTTPException(404, f"No intraday data for {scenario_id}")
+
+    # Generate 24-hour profiles matching the scenario's weather/conditions.
+    # This is pure math — fast, no external calls.
+    scn = get_scenario(scenario_id)
     today = datetime.now()
-    if scenario_id:
-        scn = get_scenario(scenario_id); battery.state.soc_pct = scn.initial_soc
-        wtype = scn.weather_sequence[0]; solar_derate = 1.0
-        for e in scn.injected_events:
-            if "solar_derate" in e: solar_derate = e["solar_derate"]
-    else:
-        wtype = "partly_cloudy"; solar_derate = 1.0
+    wtype = scn.weather_sequence[0]
+    solar_derate = 1.0
+    for e in scn.injected_events:
+        if "solar_derate" in e: solar_derate = e["solar_derate"]
 
-    solar_forecast = sim.generate_solar_profile(today, wtype)
-    load_forecast = sim.generate_load_profile(today, force_weekday=True)
-    intraday.load_forecast(solar_forecast, load_forecast)
+    solar_profile = sim.generate_solar_profile(today, wtype)
+    load_profile = sim.generate_load_profile(today, scn.production_factor, force_weekday=scn.force_weekday)
 
-    rng = stdlib_random.Random(hash(scenario_id or "default"))
-    if scenario_id == "cloudy_crunch": sf = 0.65
-    elif scenario_id == "inverter_fault": sf = solar_derate * 0.90
-    elif scenario_id == "perfect_storm": sf = 0.50
-    elif scenario_id == "dust_storm": sf = 0.40
-    elif scenario_id == "price_spike": sf = 0.75
-    else: sf = 0.85 + rng.random() * 0.30
-
-    steps = int(sim_hour * 4)
-    for i in range(min(steps, len(solar_forecast))):
-        n = 1 + rng.gauss(0, 0.05)
-        intraday.record_actual(solar_forecast[i]["timestamp"], max(0, solar_forecast[i]["power_kw"]*sf*n), max(0, load_forecast[i]["power_kw"]*(1+rng.gauss(0,0.03))))
-
-    result = intraday.evaluate(battery.state.soc_pct, sim_hour)
-
-    # Add simulated solar/load at this hour for energy flow display
-    hour_idx = min(int(sim_hour*4), 95)
-    result["sim_solar_kw"] = round(solar_forecast[hour_idx]["power_kw"] * sf, 1)
-    result["sim_load_kw"] = round(load_forecast[hour_idx]["power_kw"], 1)
-    result["sim_soc"] = battery.state.soc_pct
-    result["weather_type"] = wtype
-    result["weather_label"] = WEATHER_ARCHETYPES[wtype].name
-
-    if config.llm_enabled and result["recommendation"]["urgency"] != "routine":
-        analysis = llm.analyze_anomaly("solar_underperformance", {
-            "actual_kwh":round(sum(a["solar_actual_kw"] for a in intraday.actual_buffer)*0.25,1),
-            "forecast_kwh":round(sum(f["solar_forecast_kw"] for f in intraday.forecast_buffer[:steps])*0.25,1),
-            "deviation_pct":result["solar_deviation"]["mean_pct"], "cloud_cover":wtype})
-        result["llm_analysis"] = analysis
+    result["day_profile"] = {
+        "solar": [round(s["power_kw"] * solar_derate, 1) for s in solar_profile],
+        "load": [round(l["power_kw"], 1) for l in load_profile],
+    }
     return result
 
 @app.get("/api/llm/status")
@@ -258,6 +241,21 @@ def list_history():
         "grid_imports":len(d["grid_imports"]),"night_charge_kwh":d["night_charge_kwh"],
         "end_soc_pct":d["end_soc"],"is_weekend":d.get("is_weekend",False)}
         for d in HISTORY.values()], key=lambda x:x["date"])
+
+@app.get("/api/today/profile")
+def today_profile():
+    """Return latest day's solar and load profiles for the 24-hour chart."""
+    if not HISTORY: return {"solar": [], "load": [], "soc": []}
+    latest = HISTORY[max(HISTORY.keys())]
+    return {
+        "date": latest["date"],
+        "weather": latest["weather_label"],
+        "solar": [round(s["power_kw"], 1) for s in latest["solar_profile"]],
+        "load": [round(l["power_kw"], 1) for l in latest["load_profile"]],
+        "soc": latest.get("soc_trajectory", []),
+        "solar_total_kwh": latest["solar_total_kwh"],
+        "load_total_kwh": latest["load_total_kwh"],
+    }
 
 @app.get("/api/history/{date}")
 def get_day(date:str):
@@ -327,8 +325,36 @@ def tariff():
 
 @app.get("/api/config")
 def get_config():
-    return {"site":{"battery_kwh":config.battery.capacity_kwh,"solar_kwp":config.solar.capacity_kwp,
-        "factory_kw":config.factory.peak_load_kw},"modes":{"system":config.system_mode,"operating":config.operating_mode}}
+    return {
+        "battery": {
+            "capacity_kwh": config.battery.capacity_kwh,
+            "soc_range": f"{config.battery.soc_min_pct}–{config.battery.soc_max_pct}%",
+            "usable_kwh": round(config.battery.capacity_kwh * (config.battery.soc_max_pct - config.battery.soc_min_pct) / 100),
+            "max_charge_kw": config.battery.max_charge_rate_kw,
+            "max_discharge_kw": config.battery.max_discharge_rate_kw,
+            "efficiency": f"{config.battery.charge_efficiency*100:.0f}%",
+            "cycle_cost_per_kwh": config.battery_cycle_cost_per_kwh,
+        },
+        "solar": {
+            "capacity_kwp": config.solar.capacity_kwp,
+            "inverter_kw": config.solar.inverter_capacity_kw,
+            "latitude": config.solar.latitude,
+            "estimated_daily_kwh": round(config.solar.capacity_kwp * 5.5),
+        },
+        "factory": {
+            "peak_load_kw": config.factory.peak_load_kw,
+            "base_load_kw": config.factory.base_load_kw,
+            "shift_1": f"{config.factory.shift_1_start}:00–{config.factory.shift_1_end}:00",
+            "shift_2": f"{config.factory.shift_2_start}:00–{config.factory.shift_2_end}:00",
+            "estimated_daily_kwh": round(config.factory.peak_load_kw * 16 + config.factory.base_load_kw * 8),
+        },
+        "tariff": {
+            "off_peak": {"rate": config.tariff.off_peak_rate, "hours": f"{config.tariff.off_peak_start}:00–{config.tariff.off_peak_end}:00"},
+            "shoulder": {"rate": config.tariff.shoulder_rate},
+            "peak": {"rate": config.tariff.peak_rate, "hours": f"{config.tariff.peak_start}:00–{config.tariff.peak_end}:00"},
+        },
+        "modes": {"system": config.system_mode, "operating": config.operating_mode},
+    }
 
 @app.get("/api/data-sources")
 def data_sources():

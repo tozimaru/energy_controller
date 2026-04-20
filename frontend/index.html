@@ -2,195 +2,665 @@
 <html lang="mn">
 <head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>БЭХС Удирдлага</title>
+<title>Ухаалаг Хянагч — Энерги Удирдлагын Систем</title>
 <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
 <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
 <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <style>
-:root{--bg:#1c2733;--card:#232d3a;--input:#2e3a48;--brd:#2e3a48;--txt:#e8edf2;--dim:#8a9bb0;--dim2:#5a6b7e;--teal:#1192b4;--teal-l:#52c6e4;--teal-d:#0d7a99;--teal-g:rgba(17,146,180,.15);--org:#f97316;--org-g:rgba(249,115,22,.15);--grn:#22c55e;--grn-g:rgba(34,197,94,.15);--red:#ef4444;--red-g:rgba(239,68,68,.15)}
-*{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg);color:var(--txt);font-family:'DM Sans',sans-serif;min-height:100vh}.mono{font-family:'JetBrains Mono',monospace}
-.card{background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:24px}.card-sm{padding:16px;border-radius:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 22px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s;font-family:inherit}.btn-teal{background:var(--teal);color:#fff}.btn-teal:hover{background:var(--teal-d)}.btn:disabled{opacity:.5;cursor:not-allowed}
-.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
-.b-teal{background:var(--teal-g);color:var(--teal-l)}.b-org{background:var(--org-g);color:var(--org)}.b-grn{background:var(--grn-g);color:var(--grn)}.b-red{background:var(--red-g);color:var(--red)}
-.stat-v{font-size:28px;font-weight:700;line-height:1.1}.stat-l{font-size:12px;color:var(--dim);margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
-.nav-i{padding:10px 20px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;color:var(--dim);display:flex;align-items:center;gap:8px}.nav-i:hover{color:var(--txt);background:var(--input)}.nav-i.on{color:#fff;background:var(--teal)}
-select{background:var(--input);color:var(--txt);border:1px solid var(--brd);border-radius:10px;padding:8px 14px;font-family:inherit;font-size:14px;outline:none}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes stepIn{from{opacity:0;transform:translateX(-16px) scale(.96)}to{opacity:1;transform:translateX(0) scale(1)}}@keyframes flowDash{to{stroke-dashoffset:-20}}@keyframes pulseG{0%,100%{opacity:.5}50%{opacity:1}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes dotP{0%,80%,100%{opacity:.3}40%{opacity:1}}
+:root{
+  --bg:#edf0f5;--bg2:#e4e8ef;--white:#f7f8fb;
+  --card:#f7f8fb;--card-border:#dbe0e9;--card-hover:#f0f2f6;
+  --txt:#1a1d27;--txt2:#5a6173;--txt3:#8e95a7;
+  --blue:#0a6bff;--blue2:#0854cc;--blue-g:rgba(10,107,255,0.08);--blue-glow:rgba(10,107,255,0.15);
+  --amber:#e8850a;--amber2:#c06d00;--amber-g:rgba(232,133,10,0.08);
+  --green:#12a85a;--green2:#0d8c49;--green-g:rgba(18,168,90,0.08);
+  --red:#dc3545;--red2:#b02a37;--red-g:rgba(220,53,69,0.08);
+  --purple:#7c4dff;--purple-g:rgba(124,77,255,0.06);
+  --r:16px;--rs:12px;
+  --shadow:0 1px 3px rgba(0,0,0,0.04),0 4px 12px rgba(0,0,0,0.03);
+  --shadow-lg:0 2px 8px rgba(0,0,0,0.06),0 8px 24px rgba(0,0,0,0.05);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;min-height:100vh}
+.mono{font-family:'JetBrains Mono',monospace}
+
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);position:relative}
+.card-sm{padding:16px;border-radius:var(--rs)}
+.card-accent{box-shadow:var(--shadow-lg)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 24px;border-radius:var(--rs);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s ease;font-family:'Outfit',sans-serif;letter-spacing:.3px}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(10,107,255,0.25)}
+.btn-primary:hover{background:var(--blue2);box-shadow:0 4px 16px rgba(10,107,255,0.3);transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:100px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;font-family:'JetBrains Mono',monospace}
+.b-blue{background:var(--blue-g);color:var(--blue)}
+.b-amber{background:var(--amber-g);color:var(--amber)}
+.b-green{background:var(--green-g);color:var(--green)}
+.b-red{background:var(--red-g);color:var(--red)}
+
+.nav-wrap{display:flex;gap:2px;background:var(--bg2);padding:3px;border-radius:14px;border:1px solid var(--card-border)}
+.nav-item{padding:9px 20px;border-radius:11px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s ease;color:var(--txt3);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.nav-item:hover{color:var(--txt);background:rgba(0,0,0,0.03)}
+.nav-item.active{color:#fff;background:var(--blue);box-shadow:0 2px 8px rgba(10,107,255,0.25)}
+
+.stat-value{font-size:28px;font-weight:700;line-height:1.1;font-family:'JetBrains Mono',monospace}
+.stat-label{font-size:11px;color:var(--txt3);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;font-weight:500}
+.stat-unit{font-size:13px;font-weight:400;margin-left:3px;color:var(--txt3)}
+.stat-sub{font-size:11px;color:var(--txt3);margin-top:4px}
+
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--card-border);border-radius:3px}
+
+.sc-card{cursor:pointer;transition:all .2s ease;border:1px solid var(--card-border);position:relative;overflow:hidden}
+.sc-card::before{content:'';position:absolute;top:0;left:0;bottom:0;width:3px;background:var(--card-border);transition:all .2s}
+.sc-card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.sc-card:hover::before{background:var(--blue)}
+.sc-card.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-glow)}
+.sc-card.sel::before{background:var(--blue)}
+
+select{background:var(--white);color:var(--txt);border:1px solid var(--card-border);border-radius:var(--rs);padding:9px 14px;font-family:'Outfit',sans-serif;font-size:13px;outline:none;cursor:pointer;transition:border-color .2s}
+select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-glow)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:160px;height:4px;background:var(--card-border);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;background:var(--blue);border-radius:50%;cursor:pointer;box-shadow:0 1px 4px rgba(10,107,255,0.3)}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes stepIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes flowDash{to{stroke-dashoffset:-24}}
+@keyframes pulseGlow{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes dotPulse{0%,80%,100%{opacity:.2}40%{opacity:1}}
+@keyframes nodeBreath{0%,100%{r:0}50%{r:6}}
 .fade-in{animation:fadeIn .4s ease}.slide-up{animation:slideUp .5s ease}
-.sc-card{cursor:pointer;transition:all .25s;border:1px solid var(--brd)}.sc-card:hover{border-color:var(--teal);transform:translateY(-2px)}.sc-card.sel{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
-::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--brd);border-radius:3px}
-.td{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--teal-l);margin:0 2px}.td:nth-child(1){animation:dotP 1.4s infinite 0s}.td:nth-child(2){animation:dotP 1.4s infinite .2s}.td:nth-child(3){animation:dotP 1.4s infinite .4s}
-.spinner{width:20px;height:20px;border:2px solid var(--brd);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite;display:inline-block}
+.spinner{width:18px;height:18px;border:2px solid var(--card-border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+.dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--blue);margin:0 2px}
+.dot:nth-child(1){animation:dotPulse 1.4s infinite 0s}.dot:nth-child(2){animation:dotPulse 1.4s infinite .2s}.dot:nth-child(3){animation:dotPulse 1.4s infinite .4s}
+
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+.info-bar{background:var(--blue-g);border:1px solid rgba(10,107,255,0.12);border-radius:var(--rs);padding:14px 18px;font-size:13px;color:var(--txt2);line-height:1.6}
+.section-title{font-size:12px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:1.5px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--card-border)}
 </style>
 </head>
 <body>
-<div id="root"><div style="display:flex;align-items:center;justify-content:center;height:100vh;color:#8a9bb0">Систем ачааллаж байна...</div></div>
+<div id="root"><div style="display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:16px"><div class="spinner" style="width:28px;height:28px"></div><div style="color:var(--txt3);font-size:14px;letter-spacing:1px">СИСТЕМ АЧААЛЛАЖ БАЙНА</div></div></div>
 <script type="text/babel">
-var useState=React.useState, useEffect=React.useEffect;
+var useState=React.useState,useEffect=React.useEffect;
 function api(p){return fetch(p).then(function(r){return r.json();}).catch(function(e){console.error(e);return null;});}
 var WMN={"clear":"Цэлмэг","mostly_clear":"Ихэвчлэн цэлмэг","partly_cloudy":"Хагас үүлэрхэг","mostly_cloudy":"Ихэвчлэн үүлэрхэг","overcast":"Бүрхэг","hazy":"Будантай","stormy":"Шуурганатай","dust_event":"Тоосон шуурга"};
 function wMn(w){return WMN[w]||w;}
-function Md(p){if(!p.text)return null;var parts=p.text.split(/\*\*(.*?)\*\*/g);return React.createElement('span',null,parts.map(function(x,i){return i%2===1?React.createElement('strong',{key:i},x):x;}));}
-function Dots(){return React.createElement('span',null,React.createElement('span',{className:'td'}),React.createElement('span',{className:'td'}),React.createElement('span',{className:'td'}));}
-function Loading(p){return React.createElement('div',{style:{display:'flex',alignItems:'center',gap:10,padding:20,justifyContent:'center'}},React.createElement('div',{className:'spinner'}),React.createElement('span',{style:{color:'var(--dim)',fontSize:14}},p.text||'Боловсруулж байна...'));}
+function Md(p){if(!p.text)return null;var parts=p.text.split(/\*\*(.*?)\*\*/g);return React.createElement('span',null,parts.map(function(x,i){return i%2===1?React.createElement('strong',{key:i,style:{color:'var(--txt)'}},x):x;}));}
+function Dots(){return React.createElement('span',null,React.createElement('span',{className:'dot'}),React.createElement('span',{className:'dot'}),React.createElement('span',{className:'dot'}));}
+function Loading(p){return(<div style={{display:'flex',alignItems:'center',gap:12,padding:24,justifyContent:'center'}}><div className="spinner"/><span style={{color:'var(--txt3)',fontSize:13}}>{p.text||'Боловсруулж байна...'}</span></div>);}
 
-function MiniChart(p){var data=p.data,h=p.height||120,color=p.color||'#1192b4',id=p.id||'c';if(!data||data.length<2)return null;var mn=Infinity,mx=-Infinity;for(var i=0;i<data.length;i++){if(data[i]<mn)mn=data[i];if(data[i]>mx)mx=data[i];}var rng=mx-mn||1,w=500,pad=4,pts=[];for(var i=0;i<data.length;i++){var x=pad+(i/(data.length-1))*(w-pad*2);var y=h-pad-((data[i]-mn)/rng)*(h-pad*2);pts.push(x+','+y);}var ln=pts.join(' '),ar=pad+','+(h-pad)+' '+ln+' '+(w-pad)+','+(h-pad);return React.createElement('svg',{viewBox:'0 0 '+w+' '+h,style:{width:'100%',height:h}},React.createElement('defs',null,React.createElement('linearGradient',{id:id,x1:'0',y1:'0',x2:'0',y2:'1'},React.createElement('stop',{offset:'0%',stopColor:color,stopOpacity:'0.3'}),React.createElement('stop',{offset:'100%',stopColor:color,stopOpacity:'0'}))),React.createElement('polygon',{points:ar,fill:'url(#'+id+')'}),React.createElement('polyline',{points:ln,fill:'none',stroke:color,strokeWidth:'2',strokeLinejoin:'round'}),React.createElement('text',{x:pad,y:pad+10,fill:'#5a6b7e',fontSize:'9',fontFamily:"'JetBrains Mono'"},mx.toFixed(0)),React.createElement('text',{x:pad,y:h-pad-2,fill:'#5a6b7e',fontSize:'9',fontFamily:"'JetBrains Mono'"},mn.toFixed(0)));}
-
-function SocGauge(p){var r=72,circ=2*Math.PI*r,pct=Math.max(0,Math.min(100,p.soc)),offset=circ-(pct/100)*circ,color=pct>50?'#1192b4':pct>25?'#f97316':'#ef4444';return(<div style={{position:'relative',width:180,height:180,margin:'0 auto'}}><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r={r} fill="none" stroke="#2e3a48" strokeWidth="10"/><circle cx="90" cy="90" r={r} fill="none" stroke={color} strokeWidth="10" strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round" transform="rotate(-90 90 90)" style={{transition:'stroke-dashoffset 1s ease'}}/></svg><div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center'}}><span className="mono" style={{fontSize:36,fontWeight:700,color:color}}>{pct.toFixed(1)}</span><span style={{fontSize:12,color:'#8a9bb0',marginTop:2}}>% SoC</span>{p.charging&&<span className="badge b-teal" style={{marginTop:6,animation:'pulseG 2s infinite'}}>ЦЭНЭГЛЭЖ БАЙНА</span>}</div></div>);}
-
-function EnergyFlow(p){
-  var sol=p.solar||0, ld=p.load||0, gridOn=p.gridOn, batDis=p.batDischarge;
-  var solarActive = sol > 5;
-  var solarToFactory = solarActive && ld > 0;
-  var solarToBattery = solarActive && sol > ld;
-  var batteryToFactory = ld > sol && !solarActive || (batDis);
-  var act=function(on){return {strokeDasharray:'8 4',strokeWidth:on?3:2,stroke:on?'#52c6e4':'#2e3a48',fill:'none',opacity:on?1:.3,style:on?{animation:'flowDash 1.5s linear infinite'}:{}};};
-  return(<svg viewBox="0 0 460 200" style={{width:'100%',maxWidth:460,height:200,margin:'0 auto',display:'block'}}>
-    <path d="M100 50 L230 100" {...act(solarToBattery)}/>
-    <path d="M230 100 L360 50" {...act(batteryToFactory||(!solarActive&&ld>0))}/>
-    <path d="M100 50 Q230 20 360 50" {...act(solarToFactory)}/>
-    <path d="M100 170 L230 120" {...act(gridOn)}/>
-    <circle cx="80" cy="50" r="28" fill="#232d3a" stroke={solarActive?'#f97316':'#5a6b7e'} strokeWidth="2"/>
-    <text x="80" y="48" textAnchor="middle" fill={solarActive?'#f97316':'#5a6b7e'} fontSize="20">☀</text>
-    <text x="80" y="90" textAnchor="middle" fill="#e8edf2" fontSize="11" fontWeight="600" fontFamily="'JetBrains Mono'">{sol.toFixed(0)} кВт</text>
-    <rect x="205" y="80" width="50" height="40" rx="10" fill="#232d3a" stroke="#1192b4" strokeWidth="2"/>
-    <rect x="222" y="76" width="16" height="5" rx="2" fill="#1192b4"/>
-    <text x="230" y="106" textAnchor="middle" fill="#1192b4" fontSize="10" fontWeight="600">БЭХС</text>
-    <circle cx="380" cy="50" r="28" fill="#232d3a" stroke="#8a9bb0" strokeWidth="2"/><text x="380" y="53" textAnchor="middle" fill="#8a9bb0" fontSize="16">🏭</text>
-    <text x="380" y="90" textAnchor="middle" fill="#e8edf2" fontSize="11" fontWeight="600" fontFamily="'JetBrains Mono'">{ld.toFixed(0)} кВт</text>
-    <circle cx="80" cy="170" r="24" fill="#232d3a" stroke={gridOn?'#ef4444':'#5a6b7e'} strokeWidth="2"/><text x="80" y="174" textAnchor="middle" fill={gridOn?'#ef4444':'#5a6b7e'} fontSize="16">⚡</text>
-    <text x="80" y="198" textAnchor="middle" fill="#8a9bb0" fontSize="9">СҮЛЖЭЭ</text>
+function MiniChart(p){
+  var data=p.data,h=p.height||120,color=p.color||'var(--blue)',id=p.id||'c';
+  if(!data||data.length<2)return null;
+  var mn=Infinity,mx=-Infinity;
+  for(var i=0;i<data.length;i++){if(data[i]<mn)mn=data[i];if(data[i]>mx)mx=data[i];}
+  var rng=mx-mn||1,w=500,pad=6,pts=[];
+  for(var i=0;i<data.length;i++){var x=pad+(i/(data.length-1))*(w-pad*2);var y=h-pad-((data[i]-mn)/rng)*(h-pad*2);pts.push(x+','+y);}
+  var ln=pts.join(' '),ar=pad+','+(h-pad)+' '+ln+' '+(w-pad)+','+(h-pad);
+  return(<svg viewBox={'0 0 '+w+' '+h} style={{width:'100%',height:h}}>
+    <defs><linearGradient id={id+'g'} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity="0.15"/><stop offset="100%" stopColor={color} stopOpacity="0"/></linearGradient></defs>
+    <polygon points={ar} fill={'url(#'+id+'g)'}/>
+    <polyline points={ln} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"/>
+    <text x={pad} y={pad+10} fill="var(--txt3)" fontSize="9" fontFamily="'JetBrains Mono'">{mx.toFixed(0)}</text>
+    <text x={pad} y={h-pad-2} fill="var(--txt3)" fontSize="9" fontFamily="'JetBrains Mono'">{mn.toFixed(0)}</text>
   </svg>);
 }
 
-function AnimSteps(p){var steps=p.steps,onDone=p.onDone;var _v=useState(0),vis=_v[0],setVis=_v[1];useEffect(function(){if(!steps||!steps.length)return;setVis(0);var i=0;var t=setInterval(function(){i++;setVis(i);if(i>=steps.length){clearInterval(t);if(onDone)setTimeout(onDone,500);}},900);return function(){clearInterval(t);};},[steps]);if(!steps)return null;return(<div style={{display:'flex',flexDirection:'column',gap:8}}>{steps.slice(0,vis).map(function(s,i){var bc=s.category==='decision'?'#1192b4':s.icon==='\u{1F6A8}'?'#ef4444':'#2e3a48';var bg=s.category==='decision'?'rgba(17,146,180,.15)':'#2e3a48';return(<div key={i} style={{animation:'stepIn .5s ease both',display:'flex',gap:12,padding:'12px 16px',background:bg,borderRadius:10,borderLeft:'3px solid '+bc}}><span style={{fontSize:20,flexShrink:0}}>{s.icon}</span><div style={{flex:1,minWidth:0}}><div style={{fontSize:13,fontWeight:600,color:s.category==='decision'?'#52c6e4':'#e8edf2',marginBottom:3}}>{s.title}</div><div style={{fontSize:12,color:'#8a9bb0',lineHeight:1.5}}><Md text={s.narrative}/></div>{s.confidence<.8&&<div style={{marginTop:4}}><span className="badge b-org" style={{fontSize:10}}>ИТГЭЛЦЭЛ {(s.confidence*100).toFixed(0)}%</span></div>}</div></div>);})}{vis<(steps||[]).length&&<div style={{display:'flex',alignItems:'center',gap:8,padding:'12px 16px',color:'var(--dim)'}}><div className="spinner"/><span style={{fontSize:13}}>Дүн шинжилгээ хийж байна...</span></div>}</div>);}
+/* ═══ SOC GAUGE ═══ */
+function SocGauge(p){
+  var pct=Math.max(0,Math.min(100,p.soc));
+  var r=78,cx=100,cy=100,startA=135,range=270;
+  var circ=2*Math.PI*r*(range/360);
+  var offset=circ-(pct/100)*circ;
+  var color=pct>50?'var(--blue)':pct>25?'var(--amber)':'var(--red)';
+  var toR=function(d){return d*Math.PI/180;};
+  return(<div style={{position:'relative',width:200,height:200,margin:'0 auto'}}>
+    <svg viewBox="0 0 200 200" style={{width:200,height:200}}>
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--bg2)" strokeWidth="10" strokeDasharray={circ+' '+(2*Math.PI*r-circ)} strokeDashoffset={0} transform={'rotate('+startA+' '+cx+' '+cy+')'} strokeLinecap="round"/>
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke={color} strokeWidth="10" strokeDasharray={circ+' '+(2*Math.PI*r-circ)} strokeDashoffset={offset} transform={'rotate('+startA+' '+cx+' '+cy+')'} strokeLinecap="round" style={{transition:'stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1)',filter:'drop-shadow(0 0 6px '+color+')'}}/>
+      {[0,25,50,75,100].map(function(tick){var a=startA+(tick/100)*range;var ir=r+10,ore=r+15;return <line key={tick} x1={cx+ir*Math.cos(toR(a))} y1={cy+ir*Math.sin(toR(a))} x2={cx+ore*Math.cos(toR(a))} y2={cy+ore*Math.sin(toR(a))} stroke="var(--card-border)" strokeWidth="1.5"/>;})}
+    </svg>
+    <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',paddingTop:6}}>
+      <span className="mono" style={{fontSize:40,fontWeight:700,color:color}}>{pct.toFixed(1)}</span>
+      <span style={{fontSize:10,color:'var(--txt3)',letterSpacing:'2px',textTransform:'uppercase',marginTop:2}}>% SoC</span>
+      {p.charging&&<span className="badge b-blue" style={{marginTop:8,animation:'pulseGlow 2s infinite'}}>ЦЭНЭГЛЭЖ БАЙНА</span>}
+    </div>
+  </div>);
+}
 
-function Stat(p){return(<div className="card card-sm" style={{flex:1,minWidth:140}}><div className="stat-l">{p.label}</div><div className="stat-v" style={{color:p.color||'#e8edf2'}}>{p.value}<span style={{fontSize:14,fontWeight:400,marginLeft:4,color:'#8a9bb0'}}>{p.unit}</span></div>{p.sub&&<div style={{fontSize:11,color:'#5a6b7e',marginTop:4}}>{p.sub}</div>}</div>);}
+/* ═══ ENERGY FLOW — with proper spacing ═══ */
+function EnergyFlow(p){
+  var sol=p.solar||0,ld=p.load||0,gridOn=p.gridOn,soc=p.soc||50;
+  var solarActive=sol>5,solarToFactory=solarActive&&ld>0,solarToBattery=solarActive&&sol>ld;
+  var batteryToFactory=ld>sol||p.batDischarge;
+  var flow=p.flowData||{};
+
+  /* Positions with generous spacing: viewBox 700x380 */
+  var SX=100,SY=80;    /* Solar */
+  var BX=350,BY=180;    /* BESS */
+  var FX=600,FY=80;     /* Factory */
+  var GX=100,GY=280;    /* Grid */
+
+  var ns=function(on,c){return{fill:on?'var(--white)':'var(--bg2)',stroke:on?c:'var(--card-border)',strokeWidth:on?2.5:1.5};};
+
+  var fl=function(on,d,key){return[
+    React.createElement('path',{key:key+'bg',d:d,fill:'none',stroke:on?'rgba(10,107,255,0.06)':'transparent',strokeWidth:on?16:0}),
+    React.createElement('path',{key:key+'l',d:d,fill:'none',
+      stroke:on?'var(--blue)':'var(--card-border)',
+      strokeWidth:on?2.5:1.5,
+      strokeDasharray:on?'10 6':'6 6',
+      style:on?{animation:'flowDash 1.2s linear infinite'}:{},
+      strokeLinecap:'round', opacity:on?0.7:0.5
+    })
+  ];};
+
+  var label=function(x,y,text,show){
+    if(!show)return null;
+    return(<g>
+      <rect x={x-32} y={y-10} width="64" height="20" rx="6" fill="var(--white)" stroke="var(--blue)" strokeWidth="1" opacity="0.95"/>
+      <text x={x} y={y+4} textAnchor="middle" fill="var(--blue)" fontSize="10" fontWeight="600" fontFamily="'JetBrains Mono'">{text}</text>
+    </g>);
+  };
+
+  return(<div className="card card-accent" style={{flex:1,minWidth:380,padding:'20px 24px'}}>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}}>
+      <span style={{fontSize:13,fontWeight:600,color:'var(--txt2)',textTransform:'uppercase',letterSpacing:'1px'}}>Энергийн урсгал</span>
+      <div style={{display:'flex',gap:14,fontSize:10,color:'var(--txt3)'}}>
+        <span style={{display:'flex',alignItems:'center',gap:5}}><span style={{width:18,height:2,background:'var(--blue)',display:'inline-block',borderRadius:1}}></span> Идэвхтэй</span>
+        <span style={{display:'flex',alignItems:'center',gap:5}}><span style={{width:18,height:0,borderTop:'2px dashed var(--card-border)',display:'inline-block'}}></span> Идэвхгүй</span>
+      </div>
+    </div>
+    <svg viewBox="0 0 700 380" style={{width:'100%',height:310,display:'block'}}>
+      {/* Flow lines */}
+      {fl(solarToBattery,'M'+SX+' '+(SY+50)+' Q'+(SX+80)+' '+(BY)+' '+BX+' '+BY,'stb')}
+      {fl(batteryToFactory,'M'+(BX+60)+' '+BY+' Q'+(FX-80)+' '+BY+' '+FX+' '+(FY+50),'btf')}
+      {fl(solarToFactory,'M'+(SX+40)+' '+SY+' Q'+BX+' '+(SY-40)+' '+(FX-40)+' '+FY,'stf')}
+      {fl(gridOn,'M'+GX+' '+(GY-40)+' Q'+(GX+80)+' '+(BY+20)+' '+(BX-10)+' '+(BY+10),'gtb')}
+
+      {/* SOLAR NODE */}
+      <g>
+        <circle cx={SX} cy={SY} r="42" {...ns(solarActive,'var(--amber)')}/>
+        <circle cx={SX} cy={SY} r="12" fill={solarActive?'var(--amber)':'var(--card-border)'} opacity="0.85"/>
+        {[0,45,90,135,180,225,270,315].map(function(a){var rad=a*Math.PI/180;return <line key={a} x1={SX+16*Math.cos(rad)} y1={SY+16*Math.sin(rad)} x2={SX+22*Math.cos(rad)} y2={SY+22*Math.sin(rad)} stroke={solarActive?'var(--amber)':'var(--card-border)'} strokeWidth="2.5" strokeLinecap="round"/>;})}
+        <text x={SX} y={SY+60} textAnchor="middle" fill="var(--txt)" fontSize="12" fontWeight="600" fontFamily="'Outfit'">НАРНЫ ЦАХИЛГААН</text>
+        <text x={SX} y={SY+76} textAnchor="middle" fill={solarActive?'var(--amber)':'var(--txt3)'} fontSize="16" fontWeight="700" fontFamily="'JetBrains Mono'">{sol.toFixed(0)} кВт</text>
+      </g>
+
+      {/* BESS NODE */}
+      <g>
+        <rect x={BX-38} y={BY-30} width="76" height="60" rx="16" {...ns(true,'var(--blue)')}/>
+        <rect x={BX-12} y={BY-36} width="24" height="8" rx="3" fill="var(--blue)" opacity="0.5"/>
+        {/* Battery fill level */}
+        <rect x={BX-30} y={BY+30-Math.max(3,soc/100*48)} width="60" height={Math.max(3,soc/100*48)} rx="6" fill="var(--blue-g)" style={{transition:'all 0.8s ease'}}/>
+        <text x={BX} y={BY+5} textAnchor="middle" fill="var(--blue)" fontSize="14" fontWeight="700" fontFamily="'JetBrains Mono'">{soc.toFixed(0)}%</text>
+        <text x={BX} y={BY+50} textAnchor="middle" fill="var(--txt)" fontSize="12" fontWeight="600" fontFamily="'Outfit'">БЭХС</text>
+      </g>
+
+      {/* FACTORY NODE */}
+      <g>
+        <circle cx={FX} cy={FY} r="42" {...ns(ld>0,'var(--txt2)')}/>
+        {/* Factory icon — two buildings */}
+        <rect x={FX-14} y={FY-8} width="10" height="20" fill={ld>0?'var(--txt2)':'var(--card-border)'} rx="1.5"/>
+        <rect x={FX} y={FY-14} width="14" height="26" fill={ld>0?'var(--txt2)':'var(--card-border)'} rx="1.5"/>
+        <rect x={FX+5} y={FY-20} width="4" height="8" fill={ld>0?'var(--txt2)':'var(--card-border)'} rx="1"/>
+        <text x={FX} y={FY+60} textAnchor="middle" fill="var(--txt)" fontSize="12" fontWeight="600" fontFamily="'Outfit'">ҮЙЛДВЭР</text>
+        <text x={FX} y={FY+76} textAnchor="middle" fill="var(--txt2)" fontSize="16" fontWeight="700" fontFamily="'JetBrains Mono'">{ld.toFixed(0)} кВт</text>
+      </g>
+
+      {/* GRID NODE */}
+      <g>
+        <circle cx={GX} cy={GY} r="36" {...ns(gridOn,'var(--red)')}/>
+        <path d={'M'+(GX-4)+' '+(GY-10)+' L'+(GX+3)+' '+(GY)+' L'+(GX-1)+' '+(GY)+' L'+(GX+5)+' '+(GY+12)+' L'+(GX-1)+' '+(GY+2)+' L'+(GX+3)+' '+(GY+2)+' Z'} fill={gridOn?'var(--red)':'var(--card-border)'}/>
+        <text x={GX} y={GY+52} textAnchor="middle" fill="var(--txt)" fontSize="12" fontWeight="600" fontFamily="'Outfit'">СҮЛЖЭЭ</text>
+        {gridOn&&<text x={GX} y={GY+66} textAnchor="middle" fill="var(--red)" fontSize="10" fontWeight="700" fontFamily="'JetBrains Mono'">ИМПОРТ</text>}
+      </g>
+
+      {/* Power labels on flow paths */}
+      {label((SX+FX)/2, SY-32, flow.solar_to_factory_kw+' кВт', solarToFactory&&flow.solar_to_factory_kw>0)}
+      {label((SX+BX)/2-20, (SY+BY)/2+10, '+'+flow.solar_to_battery_kw+' кВт', solarToBattery&&flow.solar_to_battery_kw>0)}
+      {label((BX+FX)/2+20, (BY+FY)/2+10, flow.battery_to_factory_kw+' кВт', batteryToFactory&&flow.battery_to_factory_kw>0)}
+    </svg>
+  </div>);
+}
+
+/* ═══ ANIMATED STEPS ═══ */
+function AnimSteps(p){
+  var steps=p.steps,onDone=p.onDone;var _v=useState(0),vis=_v[0],setVis=_v[1];
+  useEffect(function(){if(!steps||!steps.length)return;setVis(0);var i=0;var t=setInterval(function(){i++;setVis(i);if(i>=steps.length){clearInterval(t);if(onDone)setTimeout(onDone,600);}},800);return function(){clearInterval(t);};},[steps]);
+  if(!steps)return null;
+  var cc={
+    decision:{bg:'var(--blue-g)',bd:'var(--blue)',t:'var(--blue)'},
+    observation:{bg:'var(--bg)',bd:'var(--card-border)',t:'var(--txt)'},
+    forecast:{bg:'var(--amber-g)',bd:'var(--amber)',t:'var(--amber)'},
+    analysis:{bg:'var(--purple-g)',bd:'var(--purple)',t:'var(--purple)'},
+    simulation:{bg:'var(--green-g)',bd:'var(--green)',t:'var(--green)'},
+    risk:{bg:'var(--red-g)',bd:'var(--red)',t:'var(--red)'}
+  };
+  return(<div style={{display:'flex',flexDirection:'column',gap:6}}>
+    {steps.slice(0,vis).map(function(s,i){var c=cc[s.category]||cc.observation;return(<div key={i} style={{animation:'stepIn .4s ease both',display:'flex',gap:10,padding:'10px 14px',background:c.bg,borderRadius:'var(--rs)',borderLeft:'3px solid '+c.bd}}>
+      <span style={{fontSize:18,flexShrink:0,marginTop:1}}>{s.icon}</span>
+      <div style={{flex:1,minWidth:0}}>
+        <div style={{fontSize:12,fontWeight:600,color:c.t,marginBottom:3,display:'flex',alignItems:'center',gap:8}}>{s.title}<span className="mono" style={{fontSize:9,color:'var(--txt3)',fontWeight:400}}>#{s.step_id}</span></div>
+        <div style={{fontSize:12,color:'var(--txt2)',lineHeight:1.6}}><Md text={s.narrative}/></div>
+        {s.confidence<.8&&<div style={{marginTop:4}}><span className="badge b-amber" style={{fontSize:9}}>ИТГЭЛЦЭЛ {(s.confidence*100).toFixed(0)}%</span></div>}
+      </div></div>);})}
+    {vis<(steps||[]).length&&<div style={{display:'flex',alignItems:'center',gap:10,padding:'10px 14px',color:'var(--txt3)'}}><div className="spinner"/><span style={{fontSize:12}}>Дүн шинжилгээ хийж байна...</span></div>}
+  </div>);
+}
+
+function Stat(p){return(<div className="card card-sm" style={{flex:1,minWidth:140}}><div className="stat-label">{p.label}</div><div className="stat-value" style={{color:p.color||'var(--txt)'}}>{p.value}<span className="stat-unit">{p.unit}</span></div>{p.sub&&<div className="stat-sub">{p.sub}</div>}</div>);}
+
+/* ═══ 24-HOUR PROFILE CHART ═══ */
+function DayProfileChart(p){
+  var solar=p.solar,load=p.load,currentHour=p.currentHour;
+  if(!solar||!load||solar.length<90)return null;
+
+  var W=700,H=220,padL=42,padR=16,padT=20,padB=28;
+  var cW=W-padL-padR, cH=H-padT-padB;
+
+  // Find max for y-axis
+  var mx=0;
+  for(var i=0;i<solar.length;i++){if(solar[i]>mx)mx=solar[i];if(load[i]>mx)mx=load[i];}
+  mx=Math.ceil(mx/50)*50; // round up to nearest 50
+  if(mx<100)mx=100;
+
+  var xAt=function(i){return padL+(i/(solar.length-1))*cW;};
+  var yAt=function(v){return padT+cH-((v/mx)*cH);};
+
+  // Build path strings
+  var solPts=[],ldPts=[];
+  for(var i=0;i<solar.length;i++){
+    solPts.push(xAt(i)+','+yAt(solar[i]));
+    ldPts.push(xAt(i)+','+yAt(load[i]));
+  }
+  var solLine=solPts.join(' ');
+  var ldLine=ldPts.join(' ');
+  var solArea=padL+','+(padT+cH)+' '+solLine+' '+(padL+cW)+','+(padT+cH);
+
+  // Tariff bands: off-peak 23-6, peak 9-18, shoulder rest
+  var bandX=function(h){return padL+(h/24)*cW;};
+  var bands=[
+    {x1:bandX(0),x2:bandX(6),color:'rgba(0,180,100,0.06)',label:'Хямдрал'},
+    {x1:bandX(6),x2:bandX(9),color:'rgba(200,160,0,0.06)'},
+    {x1:bandX(9),x2:bandX(18),color:'rgba(220,50,50,0.06)',label:'Оргил'},
+    {x1:bandX(18),x2:bandX(23),color:'rgba(200,160,0,0.06)'},
+    {x1:bandX(23),x2:bandX(24),color:'rgba(0,180,100,0.06)'},
+  ];
+
+  // Current time marker
+  var nowX=currentHour?bandX(currentHour):null;
+
+  return(<div className="card card-accent" style={{padding:'16px 20px'}}>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
+      <span style={{fontSize:13,fontWeight:600,color:'var(--txt2)',textTransform:'uppercase',letterSpacing:'1px'}}>24 цагийн эрчим хүчний профайл</span>
+      <div style={{display:'flex',gap:16,fontSize:10,color:'var(--txt3)'}}>
+        <span style={{display:'flex',alignItems:'center',gap:4}}><span style={{width:12,height:8,background:'rgba(232,133,10,0.3)',border:'1px solid var(--amber)',display:'inline-block',borderRadius:2}}></span> Нарны үйлдвэрлэл</span>
+        <span style={{display:'flex',alignItems:'center',gap:4}}><span style={{width:12,height:2,background:'var(--blue)',display:'inline-block',borderRadius:1}}></span> Үйлдвэрийн ачаалал</span>
+        <span style={{display:'flex',alignItems:'center',gap:4}}><span style={{width:12,height:8,background:'rgba(220,50,50,0.06)',border:'1px solid rgba(220,50,50,0.15)',display:'inline-block',borderRadius:2}}></span> Оргил тариф</span>
+      </div>
+    </div>
+    <svg viewBox={'0 0 '+W+' '+H} style={{width:'100%',height:H,display:'block'}}>
+      {/* Tariff background bands */}
+      {bands.map(function(b,i){return <rect key={i} x={b.x1} y={padT} width={b.x2-b.x1} height={cH} fill={b.color}/>;})}
+
+      {/* Grid lines */}
+      {[0,1,2,3,4].map(function(i){
+        var v=mx*(i/4); var y=yAt(v);
+        return(<g key={i}>
+          <line x1={padL} y1={y} x2={padL+cW} y2={y} stroke="var(--card-border)" strokeWidth="0.5"/>
+          <text x={padL-6} y={y+3} textAnchor="end" fill="var(--txt3)" fontSize="9" fontFamily="'JetBrains Mono'">{v.toFixed(0)}</text>
+        </g>);
+      })}
+
+      {/* Solar area fill */}
+      <polygon points={solArea} fill="rgba(232,133,10,0.15)"/>
+      <polyline points={solLine} fill="none" stroke="var(--amber)" strokeWidth="2" strokeLinejoin="round"/>
+
+      {/* Load line */}
+      <polyline points={ldLine} fill="none" stroke="var(--blue)" strokeWidth="2" strokeLinejoin="round" strokeDasharray="4 2"/>
+
+      {/* Hour labels */}
+      {[0,3,6,9,12,15,18,21,24].map(function(h){
+        var x=bandX(h);
+        return <text key={h} x={x} y={H-4} textAnchor="middle" fill="var(--txt3)" fontSize="9" fontFamily="'JetBrains Mono'">{h}:00</text>;
+      })}
+
+      {/* Tariff period labels */}
+      <text x={bandX(3)} y={padT+12} textAnchor="middle" fill="rgba(0,180,100,0.5)" fontSize="8" fontWeight="600">ХЯМДРАЛ</text>
+      <text x={bandX(13.5)} y={padT+12} textAnchor="middle" fill="rgba(220,50,50,0.4)" fontSize="8" fontWeight="600">ОРГИЛ ТАРИФ</text>
+
+      {/* Current time marker */}
+      {nowX&&<g>
+        <line x1={nowX} y1={padT} x2={nowX} y2={padT+cH} stroke="var(--blue)" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.6"/>
+        <circle cx={nowX} cy={padT-4} r="3" fill="var(--blue)"/>
+      </g>}
+
+      {/* Y-axis label */}
+      <text x="4" y={padT+cH/2} textAnchor="middle" fill="var(--txt3)" fontSize="9" fontFamily="'JetBrains Mono'" transform={'rotate(-90 4 '+(padT+cH/2)+')'}>кВт</text>
+    </svg>
+  </div>);
+}
 
 /* ═══ DASHBOARD ═══ */
 function DashboardPage(p){
   var st=p.status;
   var _sc=useState([]),scenarios=_sc[0],setSc=_sc[1];var _sel=useState(null),sel=_sel[0],setSel=_sel[1];
   var _res=useState(null),res=_res[0],setRes=_res[1];var _ld=useState(false),ld=_ld[0],setLd=_ld[1];
-  var _hr=useState(11),hour=_hr[0],setHr=_hr[1];
-  var _ops=useState(null),ops=_ops[0],setOps=_ops[1];
-  useEffect(function(){api('/api/scenarios').then(function(d){if(d)setSc(d);});api('/api/operational').then(function(d){if(d)setOps(d);});},[]);
-  var run=function(){if(!sel)return;setLd(true);setRes(null);api('/api/intraday/evaluate?scenario_id='+sel+'&sim_hour='+hour).then(function(d){setRes(d);setLd(false);});};
-  if(!st)return <Loading text="Системд холбогдож байна..."/>;
+  var _cfg=useState(null),cfg=_cfg[0],setCfg=_cfg[1];var _showCfg=useState(true),showCfg=_showCfg[0],setShowCfg=_showCfg[1];
+  var _prof=useState(null),prof=_prof[0],setProf=_prof[1];
+  useEffect(function(){api('/api/scenarios').then(function(d){if(d)setSc(d);});api('/api/config').then(function(d){if(d)setCfg(d);});api('/api/today/profile').then(function(d){if(d)setProf(d);});},[]);
+  var run=function(){if(!sel)return;setLd(true);setRes(null);api('/api/intraday/evaluate?scenario_id='+sel).then(function(d){setRes(d);setLd(false);});};
+  if(!st)return<Loading text="Системд холбогдож байна..."/>;
   var b=st.battery,s=st.solar,f=st.factory,g=st.grid;
-  var dSoc=res?res.sim_soc:b.soc_pct;
-  var dSolar=res?res.sim_solar_kw:s.power_kw;
-  var dLoad=res?res.sim_load_kw:f.power_kw;
+  var dSoc=res?res.sim_soc:b.soc_pct,dSolar=res?res.sim_solar_kw:s.power_kw,dLoad=res?res.sim_load_kw:f.power_kw;
+  var flow=res&&res.energy_flow?res.energy_flow:(st.energy_flow||{});
+  var gridOn=res?!!res.grid_importing:g.importing;
+  var dUsable=res?Math.round((res.sim_soc-10)*5):b.usable_energy_kwh;  // (soc-min)*capacity/100, min=10, cap=500
+  var dCritical=res?res.sim_soc<15:b.is_critical;
+  var dRuntime=res?Math.round(dUsable/Math.max(dLoad-dSolar,1)*10)/10:b.runtime_hours;
   var now=new Date();var ds=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-  var ts=res?String(Math.floor(hour)).padStart(2,'0')+':'+(hour%1?'30':'00'):String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-  var uc={routine:'#22c55e',advisory:'#f97316',urgent:'#f97316',critical:'#ef4444'};
-  var tariffMn=function(t){return (t||'').replace('off_peak','Хямдралтай').replace('peak','Оргил').replace('shoulder','Шилжилтийн');};
+  var simH=res?res.sim_hour:null;
+  var ts=simH?String(Math.floor(simH)).padStart(2,'0')+':'+(simH%1?'30':'00'):String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  var uc={routine:'var(--green)',advisory:'var(--amber)',urgent:'var(--amber)',critical:'var(--red)'};
+  var tariffMn=function(t){return(t||'').replace('off_peak','Хямдралтай').replace('peak','Оргил').replace('shoulder','Шилжилтийн');};
   return(<div className="fade-in" style={{display:'flex',flexDirection:'column',gap:20}}>
-    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:8}}>
-      <div><span style={{fontSize:13,color:'var(--dim)'}}>Огноо:</span><span className="mono" style={{fontSize:14,marginLeft:8}}>{ds}</span><span className="mono" style={{fontSize:18,marginLeft:16,color:'var(--teal)',fontWeight:600}}>{ts}</span>{res&&<span className="badge b-org" style={{marginLeft:10}}>СИМУЛЯЦИ</span>}{res&&<span style={{fontSize:12,color:'var(--dim)',marginLeft:8}}>{wMn(res.weather_type)}</span>}</div>
-      <div style={{display:'flex',alignItems:'center',gap:6}}><span className="stat-l" style={{margin:0}}>Тариф:</span><span style={{fontWeight:600}}>{tariffMn(g.tariff_period)}</span><span className="mono" style={{color:'var(--teal)',marginLeft:4}}>${g.current_rate}/кВтц</span></div>
-    </div>
-    <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
-      <Stat label="Нарны гаралт" value={dSolar.toFixed(1)} unit="кВт" color="#f97316" sub={s.daily_total_kwh+' кВтц өнөөдөр'}/>
-      <Stat label="Үйлдвэрийн ачаалал" value={dLoad.toFixed(1)} unit="кВт" sub={f.daily_total_kwh+' кВтц өнөөдөр'}/>
-      <Stat label="Батерейн хэм" value={b.temperature_c} unit="°C"/>
-      <Stat label="Эрүүл мэнд" value={b.health_pct} unit="%" color="#22c55e"/>
-    </div>
-    <div style={{display:'flex',gap:20,flexWrap:'wrap'}}>
-      <div className="card" style={{flex:'0 0 220px',textAlign:'center'}}><SocGauge soc={dSoc} charging={b.charge_state==='charging'}/><div style={{marginTop:12,fontSize:13,color:'#8a9bb0'}}>Ашиглах боломжтой: <span className="mono" style={{color:'#e8edf2'}}>{b.usable_energy_kwh} кВтц</span></div><div style={{marginTop:4}}>{b.is_critical?<span className="badge b-red">ЭГЗЭГТЭЙ</span>:<span className="badge b-grn">ХЭВИЙН</span>}</div></div>
-      <div className="card" style={{flex:1,minWidth:300}}><div style={{fontSize:14,fontWeight:600,marginBottom:12}}>Энергийн урсгал</div><EnergyFlow solar={dSolar} load={dLoad} gridOn={res?(hour>=23||hour<6)&&dSoc<80:g.importing} batDischarge={dLoad>dSolar}/></div>
-    </div>
-    <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
-      <div className="card card-sm" style={{flex:1}}><div className="stat-l">Систем</div><div style={{fontSize:16,fontWeight:600,marginTop:4}}>{st.system_mode==='simulated'?'Симуляци':'Бодит'}</div></div>
-      <div className="card card-sm" style={{flex:1}}><div className="stat-l">Горим</div><div style={{fontSize:16,fontWeight:600,marginTop:4}}>{st.operating_mode==='autonomous'?'Автомат':st.operating_mode==='assisted'?'Туслах':'Гар'}</div></div>
-    </div>
-    {ops&&<div>
-      <div style={{fontSize:14,fontWeight:600,marginBottom:10,marginTop:4}}>⚙️ Инженерийн хяналт</div>
-      <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
-        <div className="card card-sm" style={{flex:1,minWidth:130}}><div className="stat-l">Ажиллах хугацаа</div><div className="stat-v" style={{fontSize:22,color:b.runtime_hours<2?'#ef4444':b.runtime_hours<4?'#f97316':'#e8edf2'}}>{b.runtime_hours}<span style={{fontSize:12,fontWeight:400,marginLeft:4,color:'#8a9bb0'}}>цаг</span></div><div style={{fontSize:10,color:'#5a6b7e',marginTop:2}}>одоогийн ачааллаар</div></div>
-        <div className="card card-sm" style={{flex:1,minWidth:130}}><div className="stat-l">Оргил эрэлт (сар)</div><div className="stat-v" style={{fontSize:22,color:ops.demand_charge_risk?'#ef4444':'#e8edf2'}}>{ops.peak_demand_kw}<span style={{fontSize:12,fontWeight:400,marginLeft:4,color:'#8a9bb0'}}>кВт</span></div>{ops.demand_charge_risk&&<div style={{fontSize:10,color:'#ef4444',marginTop:2}}>⚠ Эрэлтийн төлбөрийн эрсдэл</div>}</div>
-        <div className="card card-sm" style={{flex:1,minWidth:130}}><div className="stat-l">Нарны гүйцэтгэл</div><div className="stat-v" style={{fontSize:22,color:ops.solar_performance_ratio_pct>75?'#22c55e':ops.solar_performance_ratio_pct>50?'#f97316':'#ef4444'}}>{ops.solar_performance_ratio_pct}<span style={{fontSize:12,fontWeight:400,marginLeft:4,color:'#8a9bb0'}}>%</span></div><div style={{fontSize:10,color:'#5a6b7e',marginTop:2}}>бодит / онолын харьцаа</div></div>
-        <div className="card card-sm" style={{flex:1,minWidth:130}}><div className="stat-l">Таамаглалын нарийвчлал</div><div className="stat-v" style={{fontSize:22,color:ops.forecast_accuracy_pct>80?'#22c55e':'#f97316'}}>{ops.forecast_accuracy_pct}<span style={{fontSize:12,fontWeight:400,marginLeft:4,color:'#8a9bb0'}}>%</span></div></div>
-        <div className="card card-sm" style={{flex:1,minWidth:130}}><div className="stat-l">Шийдвэрийн чанар</div><div className="stat-v" style={{fontSize:22,color:ops.decision_quality_pct>=80?'#22c55e':'#f97316'}}>{ops.decision_quality_pct}<span style={{fontSize:12,fontWeight:400,marginLeft:4,color:'#8a9bb0'}}>%</span></div><div style={{fontSize:10,color:'#5a6b7e',marginTop:2}}>зөв шийдвэрийн хувь</div></div>
-        <div className="card card-sm" style={{flex:1,minWidth:130}}><div className="stat-l">Чадлын коэффициент</div><div className="stat-v" style={{fontSize:22,color:ops.pf_penalty_risk?'#ef4444':'#e8edf2'}}>{ops.avg_power_factor}</div>{ops.pf_penalty_risk&&<div style={{fontSize:10,color:'#ef4444',marginTop:2}}>⚠ Торгуулийн эрсдэл (&lt;0.90)</div>}</div>
+    {/* Status bar */}
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:12}}>
+      <div style={{display:'flex',alignItems:'center',gap:16}}>
+        <div style={{display:'flex',alignItems:'baseline',gap:8}}><span style={{fontSize:12,color:'var(--txt3)',letterSpacing:'1px',textTransform:'uppercase'}}>Огноо</span><span className="mono" style={{fontSize:14,color:'var(--txt2)'}}>{ds}</span></div>
+        <div className="mono" style={{fontSize:28,fontWeight:700,color:'var(--blue)',letterSpacing:'2px'}}>{ts}</div>
+        {res&&<span className="badge b-amber">СИМУЛЯЦИ</span>}
+        {res&&<span style={{fontSize:12,color:'var(--txt3)'}}>{wMn(res.weather_type)}</span>}
       </div>
+      <div style={{display:'flex',alignItems:'center',gap:8}}>
+        <span style={{fontSize:11,color:'var(--txt3)',letterSpacing:'1px',textTransform:'uppercase'}}>Тариф</span>
+        <span style={{fontSize:13,fontWeight:600,color:'var(--txt2)'}}>{tariffMn(g.tariff_period)}</span>
+        <span className="mono" style={{fontSize:14,fontWeight:700,color:'var(--blue)'}}>${g.current_rate}/кВтц</span>
+      </div>
+    </div>
+    {/* Stats */}
+    <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+      <Stat label="Нарны гаралт" value={dSolar.toFixed(1)} unit="кВт" color="var(--amber)" sub={s.daily_total_kwh+' кВтц өнөөдөр'}/>
+      <Stat label="Үйлдвэрийн ачаалал" value={dLoad.toFixed(1)} unit="кВт" sub={f.daily_total_kwh+' кВтц өнөөдөр'}/>
+      <Stat label="Батерейн хэм" value={b.temperature_c} unit="°C" color={b.temperature_c>35?'var(--red)':'var(--txt)'}/>
+      <Stat label="Эрүүл мэнд" value={b.health_pct} unit="%" color="var(--green)"/>
+    </div>
+    {/* Main: Gauge + Flow */}
+    <div style={{display:'flex',gap:16,flexWrap:'wrap'}}>
+      <div className="card card-accent" style={{flex:'0 0 250px',textAlign:'center',display:'flex',flexDirection:'column',justifyContent:'center'}}>
+        <SocGauge soc={dSoc} charging={!res&&b.charge_state==='charging'}/>
+        <div style={{marginTop:14,fontSize:13,color:'var(--txt2)'}}>Ашиглах боломжтой: <span className="mono" style={{color:'var(--txt)',fontWeight:600}}>{dUsable} кВтц</span></div>
+        <div style={{marginTop:8}}>{dCritical?<span className="badge b-red">ЭГЗЭГТЭЙ</span>:<span className="badge b-green">ХЭВИЙН</span>}</div>
+        <div style={{marginTop:10,fontSize:11,color:'var(--txt3)'}}>Ажиллах: <span className="mono" style={{color:dRuntime<2?'var(--red)':'var(--txt2)',fontWeight:600}}>{dRuntime>50?'99+':dRuntime} цаг</span></div>
+      </div>
+      <EnergyFlow solar={dSolar} load={dLoad} soc={dSoc} gridOn={gridOn} batDischarge={dLoad>dSolar} flowData={flow}/>
+    </div>
+    {/* 24-hour profile chart */}
+    {(prof||res)&&<DayProfileChart
+      solar={res&&res.day_profile?res.day_profile.solar:(prof?prof.solar:[])}
+      load={res&&res.day_profile?res.day_profile.load:(prof?prof.load:[])}
+      currentHour={simH||(new Date().getHours()+new Date().getMinutes()/60)}/>}
+    {/* System/Mode */}
+    <div style={{display:'flex',gap:10}}>
+      <div className="card card-sm" style={{flex:1}}><div className="stat-label">Систем</div><div style={{fontSize:15,fontWeight:600,marginTop:2,display:'flex',alignItems:'center',gap:8}}>{st.system_mode==='simulated'?'Симуляци':'Бодит'}<div style={{width:7,height:7,borderRadius:'50%',background:st.system_mode==='simulated'?'var(--amber)':'var(--green)'}}/></div></div>
+      <div className="card card-sm" style={{flex:1}}><div className="stat-label">Горим</div><div style={{fontSize:15,fontWeight:600,marginTop:2}}>{st.operating_mode==='autonomous'?'Автомат':st.operating_mode==='assisted'?'Туслах':'Гар'}</div></div>
+    </div>
+    {/* System Assumptions */}
+    {cfg&&<div>
+      <div style={{display:'flex',alignItems:'center',gap:8,cursor:'pointer',padding:'8px 0'}} onClick={function(){setShowCfg(!showCfg);}}>
+        <span style={{fontSize:12,fontWeight:600,color:'var(--txt3)',textTransform:'uppercase',letterSpacing:'1px'}}>Симуляцийн таамаглалууд</span>
+        <span style={{fontSize:11,color:'var(--txt3)',transform:showCfg?'rotate(180deg)':'rotate(0)',transition:'transform .2s'}}>▼</span>
+      </div>
+      {showCfg&&<div className="card card-sm slide-up" style={{marginBottom:8,background:'var(--bg2)',borderColor:'var(--card-border)'}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))',gap:16,fontSize:12}}>
+          <div>
+            <div style={{fontWeight:700,color:'var(--blue)',marginBottom:8,fontSize:11,letterSpacing:'1px',textTransform:'uppercase'}}>Батерей (БЭХС)</div>
+            <div style={{display:'flex',flexDirection:'column',gap:3,color:'var(--txt2)'}}>
+              <span>Багтаамж: <span className="mono" style={{color:'var(--txt)'}}>{cfg.battery.capacity_kwh} кВтц</span></span>
+              <span>Ашиглах хүрээ: <span className="mono" style={{color:'var(--txt)'}}>{cfg.battery.soc_range}</span></span>
+              <span>Ашиглах боломжтой: <span className="mono" style={{color:'var(--txt)'}}>{cfg.battery.usable_kwh} кВтц</span></span>
+              <span>Макс цэнэглэх: <span className="mono" style={{color:'var(--txt)'}}>{cfg.battery.max_charge_kw} кВт</span></span>
+              <span>Макс цэнэг алдах: <span className="mono" style={{color:'var(--txt)'}}>{cfg.battery.max_discharge_kw} кВт</span></span>
+              <span>Үр ашиг: <span className="mono" style={{color:'var(--txt)'}}>{cfg.battery.efficiency}</span></span>
+            </div>
+          </div>
+          <div>
+            <div style={{fontWeight:700,color:'var(--amber)',marginBottom:8,fontSize:11,letterSpacing:'1px',textTransform:'uppercase'}}>Нарны цахилгаан</div>
+            <div style={{display:'flex',flexDirection:'column',gap:3,color:'var(--txt2)'}}>
+              <span>Суурилуулсан хүчин чадал: <span className="mono" style={{color:'var(--txt)'}}>{cfg.solar.capacity_kwp} кВтп</span></span>
+              <span>Инвертерийн хүчин чадал: <span className="mono" style={{color:'var(--txt)'}}>{cfg.solar.inverter_kw} кВт</span></span>
+              <span>Өргөрөг: <span className="mono" style={{color:'var(--txt)'}}>{cfg.solar.latitude}°</span></span>
+              <span>Өдрийн таамаглал: <span className="mono" style={{color:'var(--txt)'}}>~{cfg.solar.estimated_daily_kwh} кВтц</span></span>
+            </div>
+          </div>
+          <div>
+            <div style={{fontWeight:700,color:'var(--txt2)',marginBottom:8,fontSize:11,letterSpacing:'1px',textTransform:'uppercase'}}>Үйлдвэр</div>
+            <div style={{display:'flex',flexDirection:'column',gap:3,color:'var(--txt2)'}}>
+              <span>Оргил ачаалал: <span className="mono" style={{color:'var(--txt)'}}>{cfg.factory.peak_load_kw} кВт</span></span>
+              <span>Суурь ачаалал: <span className="mono" style={{color:'var(--txt)'}}>{cfg.factory.base_load_kw} кВт</span></span>
+              <span>Ээлж 1: <span className="mono" style={{color:'var(--txt)'}}>{cfg.factory.shift_1}</span></span>
+              <span>Ээлж 2: <span className="mono" style={{color:'var(--txt)'}}>{cfg.factory.shift_2}</span></span>
+              <span>Өдрийн хэрэглээ: <span className="mono" style={{color:'var(--txt)'}}>~{cfg.factory.estimated_daily_kwh} кВтц</span></span>
+            </div>
+          </div>
+          <div>
+            <div style={{fontWeight:700,color:'var(--green)',marginBottom:8,fontSize:11,letterSpacing:'1px',textTransform:'uppercase'}}>Тарифын бүтэц</div>
+            <div style={{display:'flex',flexDirection:'column',gap:3,color:'var(--txt2)'}}>
+              <span>Хямдралтай ({cfg.tariff.off_peak.hours}): <span className="mono" style={{color:'var(--green)'}}>${cfg.tariff.off_peak.rate}/кВтц</span></span>
+              <span>Шилжилтийн: <span className="mono" style={{color:'var(--amber)'}}>${cfg.tariff.shoulder.rate}/кВтц</span></span>
+              <span>Оргил ({cfg.tariff.peak.hours}): <span className="mono" style={{color:'var(--red)'}}>${cfg.tariff.peak.rate}/кВтц</span></span>
+              <span style={{marginTop:4,fontSize:11,color:'var(--txt3)'}}>Нар эрэлтийн ~40%-г хангана. Батерей ~1.5 цаг оргил ачааллыг даана.</span>
+            </div>
+          </div>
+        </div>
+      </div>}
     </div>}
-    <div style={{borderTop:'1px solid var(--brd)',paddingTop:20}}>
-      <div style={{fontSize:16,fontWeight:600,marginBottom:12}}>Нөхцөл байдлын үнэлгээ</div>
-      <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:12}}>
-        <select value={sel||''} onChange={function(e){setSel(e.target.value||null);setRes(null);}}><option value="">— Нөхцөл сонгох —</option>{scenarios.map(function(sc){return <option key={sc.id} value={sc.id}>{sc.title}</option>;})}</select>
-        <span style={{fontSize:13,color:'var(--dim)'}}>Цаг:</span><input type="range" min="0" max="23.5" step="0.5" value={hour} onChange={function(e){setHr(+e.target.value);}} style={{width:160,accentColor:'#1192b4'}}/><span className="mono" style={{fontSize:14}}>{Math.floor(hour)}:{hour%1?'30':'00'}</span>{(hour>=23||hour<6)&&<span className="badge b-teal" style={{marginLeft:6}}>ХЯМДРАЛТАЙ ЦАГИЙН БҮС</span>}
-        <button className="btn btn-teal" onClick={run} disabled={ld||!sel}>{ld?<span>Боловсруулж байна <Dots/></span>:'▶ Үнэлэх'}</button>
+    {/* Intraday */}
+    <div style={{borderTop:'1px solid var(--card-border)',paddingTop:24}}>
+      <div className="section-title">Нөхцөл байдлын үнэлгээ</div>
+      <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:14}}>
+        <select value={sel||''} onChange={function(e){setSel(e.target.value||null);setRes(null);}}><option value="">— Нөхцөл сонгох —</option>{scenarios.map(function(sc){return<option key={sc.id} value={sc.id}>{sc.title}</option>;})}</select>
+        <button className="btn btn-primary" onClick={run} disabled={ld||!sel}>{ld?<span>Боловсруулж байна <Dots/></span>:'▶ Үнэлэх'}</button>
+        {res&&res.sim_hour&&<span className="mono" style={{fontSize:13,color:'var(--txt3)'}}>Цаг: {String(Math.floor(res.sim_hour)).padStart(2,'0')}:{res.sim_hour%1?'30':'00'}</span>}
+        {res&&res.sim_hour&&(res.sim_hour>=23||res.sim_hour<6)&&<span className="badge b-blue">ХЯМДРАЛТАЙ ЦАГИЙН БҮС</span>}
       </div>
       {ld&&<Loading text="Өгөгдлийг боловсруулж, шинжилгээ хийж байна..."/>}
-      {res&&!ld&&(<div className="slide-up" style={{display:'flex',gap:20,flexWrap:'wrap'}}>
-        <div style={{flex:'1 1 300px',display:'flex',flexDirection:'column',gap:12}}>
-          <div className="card" style={{borderLeft:'4px solid '+(uc[res.recommendation.urgency]||'#22c55e')}}>
-            <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>
-              <span className="badge" style={{background:(uc[res.recommendation.urgency]||'#22c55e')+'22',color:uc[res.recommendation.urgency]||'#22c55e'}}>{res.recommendation.urgency==='routine'?'ХЭВИЙН':res.recommendation.urgency==='advisory'?'АНХААРУУЛГА':res.recommendation.urgency==='critical'?'ЭГЗЭГТЭЙ':'ЯАРАЛТАЙ'}</span>
+      {res&&!ld&&(<div className="slide-up" style={{display:'flex',gap:16,flexWrap:'wrap'}}>
+        <div style={{flex:'1 1 300px',display:'flex',flexDirection:'column',gap:10}}>
+          <div className="card" style={{borderLeft:'3px solid '+(uc[res.recommendation.urgency]||'var(--green)')}}>
+            <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:10}}>
+              <span className={'badge '+(res.recommendation.urgency==='critical'||res.recommendation.urgency==='urgent'?'b-red':res.recommendation.urgency==='advisory'?'b-amber':'b-green')}>{res.recommendation.urgency==='routine'?'ХЭВИЙН':res.recommendation.urgency==='advisory'?'АНХААРУУЛГА':res.recommendation.urgency==='critical'?'ЭГЗЭГТЭЙ':'ЯАРАЛТАЙ'}</span>
               <span style={{fontSize:14,fontWeight:600}}>{res.recommendation.action==='continue'?'Үргэлжлүүлэх':res.recommendation.action==='alert'?'Анхааруулга':res.recommendation.action==='pre_charge'?'Урьдчилж цэнэглэх':'Сүлжээнээс авах'}</span>
             </div>
-            <div style={{fontSize:13,lineHeight:1.6,color:'#8a9bb0'}}><Md text={res.recommendation.reason}/></div>
-            {res.recommendation.cost_impact>0&&<div style={{marginTop:8,fontSize:13}}>Одоо арга хэмжээ авбал: <span className="mono" style={{color:'#22c55e',fontWeight:600}}>${res.recommendation.cost_impact} хэмнэнэ</span></div>}
+            <div style={{fontSize:13,lineHeight:1.7,color:'var(--txt2)'}}><Md text={res.recommendation.reason}/></div>
+            {res.recommendation.cost_impact>0&&<div style={{marginTop:10,fontSize:13,padding:'8px 12px',background:'var(--green-g)',borderRadius:8}}>Одоо арга хэмжээ авбал: <span className="mono" style={{color:'var(--green)',fontWeight:600}}>${res.recommendation.cost_impact} хэмнэнэ</span></div>}
           </div>
-          <div style={{display:'flex',gap:10}}>
-            <Stat label="Нарны зөрүү" value={(res.solar_deviation.mean_pct>0?'+':'')+res.solar_deviation.mean_pct} unit="%" color={res.solar_deviation.mean_pct<-15?'#ef4444':'#e8edf2'}/>
-            <Stat label="Хамгийн бага SoC" value={res.projection.min_soc} unit="%" color={res.projection.min_soc<20?'#ef4444':'#e8edf2'}/>
-            <Stat label="Сүлжээний импорт" value={res.projection.grid_events} unit="удаа" color={res.projection.grid_events>0?'#ef4444':'#22c55e'}/>
+          <div style={{display:'flex',gap:8}}>
+            <Stat label="Нарны зөрүү" value={(res.solar_deviation.mean_pct>0?'+':'')+res.solar_deviation.mean_pct} unit="%" color={res.solar_deviation.mean_pct<-15?'var(--red)':'var(--txt)'}/>
+            <Stat label="Хамгийн бага SoC" value={res.projection.min_soc} unit="%" color={res.projection.min_soc<20?'var(--red)':'var(--txt)'}/>
+            <Stat label="Сүлжээний импорт" value={res.projection.grid_events} unit="удаа" color={res.projection.grid_events>0?'var(--red)':'var(--green)'}/>
           </div>
-          {res.projection.trajectory&&<div className="card card-sm"><div style={{fontSize:12,fontWeight:600,marginBottom:8}}>SoC төлөв</div><MiniChart data={res.projection.trajectory} height={100} id="intra"/></div>}
+          {res.projection.trajectory&&<div className="card card-sm"><div style={{fontSize:12,fontWeight:600,marginBottom:8,color:'var(--txt2)'}}>SoC төлөв</div><MiniChart data={res.projection.trajectory} height={100} id="intra"/></div>}
         </div>
-        <div style={{flex:'1 1 260px',display:'flex',flexDirection:'column',gap:12}}>
-          {res.signals&&res.signals.length>0&&<div className="card card-sm"><div style={{fontSize:13,fontWeight:600,marginBottom:8}}>Илрүүлсэн дохио</div>{res.signals.map(function(sig,i){return <div key={i} style={{padding:'8px 0',borderBottom:i<res.signals.length-1?'1px solid #2e3a48':'none'}}><div style={{fontSize:13,fontWeight:500}}>{sig.signal_type.replace(/_/g,' ')}</div><div style={{fontSize:12,color:'#8a9bb0'}}>{sig.magnitude_pct.toFixed(0)}% · {sig.trending==='worsening'?'Муудаж буй':sig.trending==='improving'?'Сайжирч буй':'Тогтвортой'}</div></div>;})}</div>}
-          <div className="card card-sm"><div style={{fontSize:13,fontWeight:600,marginBottom:6}}>Таамаглалын суралцалт</div><div style={{fontSize:12,color:'#8a9bb0',lineHeight:1.5}}>{res.learned_bias&&res.learned_bias.message}</div></div>
+        <div style={{flex:'1 1 240px',display:'flex',flexDirection:'column',gap:10}}>
+          {res.signals&&res.signals.length>0&&<div className="card card-sm"><div style={{fontSize:12,fontWeight:600,marginBottom:10,color:'var(--txt2)'}}>Илрүүлсэн дохио</div>{res.signals.map(function(sig,i){return(<div key={i} style={{padding:'8px 0',borderBottom:i<res.signals.length-1?'1px solid var(--card-border)':'none'}}><div style={{fontSize:12,fontWeight:600,color:'var(--txt)',textTransform:'capitalize'}}>{sig.signal_type.replace(/_/g,' ')}</div><div style={{fontSize:11,color:'var(--txt3)',marginTop:2}}><span className="mono">{sig.magnitude_pct.toFixed(0)}%</span> · {sig.trending==='worsening'?'Муудаж буй':sig.trending==='improving'?'Сайжирч буй':'Тогтвортой'}</div></div>);})}</div>}
+          <div className="card card-sm"><div style={{fontSize:12,fontWeight:600,marginBottom:6,color:'var(--txt2)'}}>Таамаглалын суралцалт</div><div style={{fontSize:12,color:'var(--txt3)',lineHeight:1.6}}>{res.learned_bias&&res.learned_bias.message}</div></div>
         </div>
       </div>)}
     </div>
   </div>);
 }
 
-/* ═══ DECISION ═══ */
+/* ═══ DECISION PAGE ═══ */
 function DecisionPage(){
   var _sc=useState([]),sc=_sc[0],setSc=_sc[1];var _sel=useState(null),sel=_sel[0],setSel=_sel[1];
   var _dec=useState(null),dec=_dec[0],setDec=_dec[1];var _ld=useState(false),ld=_ld[0],setLd=_ld[1];
   var _sr=useState(false),sr=_sr[0],setSr=_sr[1];
   useEffect(function(){api('/api/scenarios').then(function(d){if(d)setSc(d);});},[]);
   var run=function(){setLd(true);setDec(null);setSr(false);api(sel?'/api/decision/run?scenario_id='+sel:'/api/decision/run').then(function(d){setDec(d);setLd(false);});};
+  var catC={routine:'var(--green)',stress:'var(--red)',weather:'var(--amber)',economic:'var(--blue)',anomaly:'var(--purple)'};
+  var catL={routine:'ХЭВИЙН',stress:'АЧААЛАЛ',weather:'ЦАГ АГААР',economic:'ЭДИЙН ЗАСАГ',anomaly:'ГАЖИГ'};
   return(<div className="fade-in" style={{display:'flex',flexDirection:'column',gap:20}}>
-    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}><div style={{fontSize:16,fontWeight:600}}>Нөхцөл байдлууд</div><button className="btn btn-teal" onClick={run} disabled={ld}>{ld?<span>Боловсруулж байна <Dots/></span>:'▶ Шийдвэр гаргах'}</button></div>
-    <div className="card card-sm" style={{background:'rgba(17,146,180,.08)',borderColor:'#1192b4',borderLeft:'4px solid #1192b4',marginBottom:4}}><div style={{fontSize:13,color:'var(--txt)',lineHeight:1.6}}>📋 Орой бүр систем маргаашийн цаг агаар, нарны таамаглал, үйлдвэрийн хуваарийг шинжилж, шөнийн цэнэглэлтийн шийдвэр гаргана. Доорх нөхцөлүүдээс сонгон, шийдвэрийн үндэслэлийг алхам алхмаар харна уу.</div></div>
-    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:10}}>{sc.map(function(s){return(<div key={s.id} className={'card card-sm sc-card'+(sel===s.id?' sel':'')} onClick={function(){setSel(s.id===sel?null:s.id);}}><div style={{fontSize:14,fontWeight:600,marginBottom:6}}>{s.title}</div><div style={{fontSize:12,color:'#8a9bb0',lineHeight:1.4}}>{s.description.slice(0,120)}...</div><div style={{display:'flex',gap:8,marginTop:8}}><span className="badge b-teal">SoC {s.initial_soc}%</span><span className="badge b-org">{wMn(s.weather)}</span></div></div>);})}</div>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12}}>
+      <div><div style={{fontSize:20,fontWeight:700,marginBottom:2}}>Шийдвэрийн систем</div><div style={{fontSize:13,color:'var(--txt3)'}}>Нөхцөл байдлыг сонгон, шийдвэрийн үндэслэлийг алхам алхмаар харна уу</div></div>
+      <button className="btn btn-primary" onClick={run} disabled={ld}>{ld?<span>Боловсруулж байна <Dots/></span>:'▶ Шийдвэр гаргах'}</button>
+    </div>
+    <div className="info-bar">📋 Орой бүр систем маргаашийн цаг агаар, нарны таамаглал, үйлдвэрийн хуваарийг шинжилж, шөнийн цэнэглэлтийн шийдвэр гаргана.</div>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:10}}>
+      {sc.map(function(s){var color=catC[s.category]||'var(--txt3)';return(<div key={s.id} className={'card card-sm sc-card'+(sel===s.id?' sel':'')} onClick={function(){setSel(s.id===sel?null:s.id);}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:6}}>
+          <span style={{fontSize:13,fontWeight:700}}>{s.title.split(' — ')[0]}</span>
+          <span className="badge" style={{background:color+'14',color:color,fontSize:9}}>{catL[s.category]||s.category}</span>
+        </div>
+        {s.title.includes(' — ')&&<div style={{fontSize:11,fontWeight:500,color:color,marginBottom:4}}>{s.title.split(' — ')[1]}</div>}
+        <div style={{fontSize:11,color:'var(--txt3)',lineHeight:1.5,marginBottom:8}}>{s.description.slice(0,140)}...</div>
+        <div style={{display:'flex',gap:6}}>
+          <span className="badge b-blue" style={{fontSize:9}}>SoC {s.initial_soc}%</span>
+          <span className="badge b-amber" style={{fontSize:9}}>{wMn(s.weather)}</span>
+          {s.events>0&&<span className="badge b-red" style={{fontSize:9}}>{s.events} дохио</span>}
+        </div>
+      </div>);})}
+    </div>
     {ld&&<Loading text="Шийдвэрийн систем ажиллаж байна..."/>}
     {dec&&!ld&&(<div className="slide-up" style={{display:'flex',gap:20,flexWrap:'wrap'}}>
-      <div style={{flex:'1 1 400px',order:2}}><div style={{fontSize:14,fontWeight:600,marginBottom:10}}>Шийдвэрийн үндэслэл <span className="mono" style={{fontSize:11,color:'#5a6b7e',marginLeft:8}}>{dec.computation_time_ms}мс</span></div><div style={{maxHeight:600,overflowY:'auto',paddingRight:8}}><AnimSteps steps={dec.thinking_steps} onDone={function(){setSr(true);}}/></div></div>
-      <div style={{flex:'1 1 340px',order:1,opacity:sr?1:0,transform:sr?'translateY(0)':'translateY(20px)',transition:'all .6s ease'}}>
-        <div className="card" style={{borderColor:dec.decision==='charge'?'#1192b4':'#22c55e',borderWidth:2}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}><span style={{fontSize:18,fontWeight:700}}>{dec.decision==='charge'?'⚡ ЦЭНЭГЛЭХ':'✅ ХҮЛЭЭХ'}</span><span className={'badge '+(dec.risk_score>.3?'b-org':'b-grn')}>Эрсдэл {(dec.risk_score*100).toFixed(0)}%</span></div>
-          {dec.scenario&&<div style={{fontSize:12,color:'#8a9bb0',marginBottom:8}}>Нөхцөл: {dec.scenario.title}</div>}
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
-            <div><div style={{fontSize:11,color:'#8a9bb0'}}>Цэнэглэх хэмжээ</div><div className="mono" style={{fontSize:18,fontWeight:600}}>{dec.charge_energy_kwh} кВтц</div></div>
-            <div><div style={{fontSize:11,color:'#8a9bb0'}}>Зорилтот SoC</div><div className="mono" style={{fontSize:18,fontWeight:600}}>{dec.target_soc_pct}%</div></div>
-            <div><div style={{fontSize:11,color:'#8a9bb0'}}>Зардал</div><div className="mono" style={{fontSize:18,fontWeight:600,color:'#1192b4'}}>${dec.estimated_cost}</div></div>
-            <div><div style={{fontSize:11,color:'#8a9bb0'}}>Итгэлцэл</div><div className="mono" style={{fontSize:18,fontWeight:600}}>{(dec.confidence*100).toFixed(0)}%</div></div>
+      <div style={{flex:'1 1 420px',order:2}}>
+        <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:12}}>
+          <span style={{fontSize:14,fontWeight:600}}>Шийдвэрийн үндэслэл</span>
+          <span className="mono" style={{fontSize:10,color:'var(--txt3)'}}>{dec.computation_time_ms}мс</span>
+          <span className="badge b-blue" style={{fontSize:9}}>{dec.thinking_steps?.length||0} алхам</span>
+        </div>
+        <div style={{maxHeight:620,overflowY:'auto',paddingRight:6}}><AnimSteps steps={dec.thinking_steps} onDone={function(){setSr(true);}}/></div>
+      </div>
+      <div style={{flex:'1 1 340px',order:1,opacity:sr?1:0,transform:sr?'translateY(0)':'translateY(24px)',transition:'all .7s cubic-bezier(0.4,0,0.2,1)'}}>
+        <div className="card card-accent" style={{borderColor:dec.decision==='charge'?'var(--blue)':'var(--green)',borderWidth:2}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}}>
+            <span style={{fontSize:20,fontWeight:800}}>{dec.decision==='charge'?'⚡ ЦЭНЭГЛЭХ':'✅ ХҮЛЭЭХ'}</span>
+            <span className={'badge '+(dec.risk_score>.3?'b-amber':'b-green')}>Эрсдэл {(dec.risk_score*100).toFixed(0)}%</span>
+          </div>
+          {dec.scenario&&<div style={{fontSize:11,color:'var(--txt3)',marginBottom:12}}>Нөхцөл: {dec.scenario.title}</div>}
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
+            <div><div style={{fontSize:10,color:'var(--txt3)',textTransform:'uppercase',letterSpacing:'.5px'}}>Цэнэглэх хэмжээ</div><div className="mono" style={{fontSize:22,fontWeight:700,marginTop:3}}>{dec.charge_energy_kwh}<span style={{fontSize:12,color:'var(--txt3)'}}> кВтц</span></div></div>
+            <div><div style={{fontSize:10,color:'var(--txt3)',textTransform:'uppercase',letterSpacing:'.5px'}}>Зорилтот SoC</div><div className="mono" style={{fontSize:22,fontWeight:700,marginTop:3}}>{dec.target_soc_pct}<span style={{fontSize:12,color:'var(--txt3)'}}>%</span></div></div>
+            <div><div style={{fontSize:10,color:'var(--txt3)',textTransform:'uppercase',letterSpacing:'.5px'}}>Зардал</div><div className="mono" style={{fontSize:22,fontWeight:700,color:'var(--blue)',marginTop:3}}>${dec.estimated_cost}</div></div>
+            <div><div style={{fontSize:10,color:'var(--txt3)',textTransform:'uppercase',letterSpacing:'.5px'}}>Итгэлцэл</div><div className="mono" style={{fontSize:22,fontWeight:700,color:dec.confidence>.7?'var(--green)':'var(--amber)',marginTop:3}}>{(dec.confidence*100).toFixed(0)}<span style={{fontSize:12,color:'var(--txt3)'}}>%</span></div></div>
           </div>
         </div>
-        <div className="card card-sm" style={{marginTop:12,background:'rgba(17,146,180,.15)',borderColor:'#0d7a99'}}><div style={{fontSize:12,fontWeight:600,color:'#52c6e4',marginBottom:6}}>AI ТОЙМ</div><div style={{fontSize:13,lineHeight:1.6}}><Md text={dec.briefing}/></div></div>
-        {dec.soc_trajectory&&<div className="card card-sm" style={{marginTop:12}}><div style={{fontSize:12,fontWeight:600,marginBottom:8}}>SoC төлөв</div><MiniChart data={dec.soc_trajectory} height={120} id="soc"/></div>}
+        <div className="card card-sm" style={{marginTop:10,background:'var(--blue-g)',borderColor:'rgba(10,107,255,0.12)'}}><div style={{fontSize:10,fontWeight:700,color:'var(--blue)',marginBottom:6,letterSpacing:'1.5px'}}>AI ТОЙМ</div><div style={{fontSize:13,lineHeight:1.7,color:'var(--txt2)'}}><Md text={dec.briefing}/></div></div>
+        {dec.soc_trajectory&&<div className="card card-sm" style={{marginTop:10}}><div style={{fontSize:12,fontWeight:600,marginBottom:8,color:'var(--txt2)'}}>SoC төлөв (24 цаг)</div><MiniChart data={dec.soc_trajectory} height={120} id="soc"/></div>}
       </div>
     </div>)}
   </div>);
 }
 
 /* ═══ HISTORY ═══ */
-function HistoryPage(){var _d=useState([]),days=_d[0],setD=_d[1];var _dt=useState(null),det=_dt[0],setDt=_dt[1];useEffect(function(){api('/api/history').then(function(d){if(d)setD(d);});},[]);return(<div className="fade-in" style={{display:'flex',flexDirection:'column',gap:16}}><div style={{fontSize:16,fontWeight:600}}>7 хоногийн түүх</div><div className="card card-sm" style={{background:'rgba(17,146,180,.08)',borderColor:'#1192b4',borderLeft:'4px solid #1192b4'}}><div style={{fontSize:13,color:'var(--txt)',lineHeight:1.6}}>📊 Сүүлийн 7 хоногийн энергийн бүртгэл. Өдөр бүрийн нарны үйлдвэрлэл, үйлдвэрийн хэрэглээ, сүлжээний импорт, шөнийн цэнэглэлтийн хэмжээг харьцуулна. Өдөр дээр дарж дэлгэрэнгүй мэдээлэл харна уу.</div></div><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:10}}>{days.map(function(d){return(<div key={d.date} className="card card-sm sc-card" onClick={function(){api('/api/history/'+d.date).then(function(x){setDt(x);});}} style={det&&det.date===d.date?{borderColor:'#1192b4'}:{}}><div style={{fontSize:13,fontWeight:600}}>{d.date}</div><div style={{fontSize:12,color:'#8a9bb0',marginTop:2}}>{d.weather} {d.is_weekend?'(амралт)':''}</div><div style={{display:'flex',gap:6,marginTop:8,flexWrap:'wrap'}}><span className="badge b-org">☀ {d.solar_kwh} кВтц</span><span className="badge b-teal">🏭 {d.load_kwh} кВтц</span>{d.grid_imports>0&&<span className="badge b-red">⚡ {d.grid_imports}</span>}</div></div>);})}</div>{det&&(<div className="slide-up card"><div style={{fontSize:14,fontWeight:600,marginBottom:12}}>{det.date} — {det.weather_label}</div><MiniChart data={det.solar_profile.map(function(s){return s.power_kw;})} height={140} color="#f97316" id="hist"/><div style={{display:'flex',gap:12,marginTop:16}}><Stat label="Нарны нийт" value={det.solar_total_kwh} unit="кВтц" color="#f97316"/><Stat label="Ачааллын нийт" value={det.load_total_kwh} unit="кВтц"/><Stat label="Шөнийн цэнэглэлт" value={det.night_charge_kwh} unit="кВтц" color="#1192b4"/></div></div>)}</div>);}
+function HistoryPage(){
+  var _d=useState([]),days=_d[0],setD=_d[1];var _dt=useState(null),det=_dt[0],setDt=_dt[1];
+  useEffect(function(){api('/api/history').then(function(d){if(d)setD(d);});},[]);
+  return(<div className="fade-in" style={{display:'flex',flexDirection:'column',gap:16}}>
+    <div style={{fontSize:20,fontWeight:700}}>7 хоногийн түүх</div>
+    <div className="info-bar">📊 Сүүлийн 7 хоногийн энергийн бүртгэл. Өдөр бүрийн нарны үйлдвэрлэл, үйлдвэрийн хэрэглээ, сүлжээний импорт харьцуулна.</div>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(190px,1fr))',gap:10}}>
+      {days.map(function(d){var isA=det&&det.date===d.date;return(<div key={d.date} className={'card card-sm sc-card'+(isA?' sel':'')} onClick={function(){api('/api/history/'+d.date).then(function(x){setDt(x);});}}>
+        <div style={{fontSize:14,fontWeight:700,marginBottom:2}}>{d.date}</div>
+        <div style={{fontSize:11,color:'var(--txt3)',marginBottom:8}}>{d.weather} {d.is_weekend?'(амралт)':''}</div>
+        <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>
+          <span className="badge b-amber" style={{fontSize:9}}>☀ {d.solar_kwh} кВтц</span>
+          <span className="badge b-blue" style={{fontSize:9}}>🏭 {d.load_kwh} кВтц</span>
+          {d.grid_imports>0&&<span className="badge b-red" style={{fontSize:9}}>⚡ {d.grid_imports}</span>}
+        </div>
+      </div>);})}
+    </div>
+    {det&&(<div className="slide-up card">
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}}><div style={{fontSize:16,fontWeight:700}}>{det.date}</div><span className="badge b-amber">{det.weather_label}</span></div>
+      <div style={{marginBottom:16}}><div style={{fontSize:12,fontWeight:600,color:'var(--txt2)',marginBottom:6}}>Нарны үйлдвэрлэл (кВт)</div><MiniChart data={det.solar_profile.map(function(s){return s.power_kw;})} height={140} color="var(--amber)" id="hist"/></div>
+      <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+        <Stat label="Нарны нийт" value={det.solar_total_kwh} unit="кВтц" color="var(--amber)"/>
+        <Stat label="Ачааллын нийт" value={det.load_total_kwh} unit="кВтц"/>
+        <Stat label="Шөнийн цэнэглэлт" value={det.night_charge_kwh} unit="кВтц" color="var(--blue)"/>
+      </div>
+    </div>)}
+  </div>);
+}
 
 /* ═══ INTELLIGENCE ═══ */
-function IntelPage(){var _l=useState(null),lm=_l[0],setL=_l[1];var _k=useState(null),kp=_k[0],setK=_k[1];var _s=useState([]),src=_s[0],setSrc=_s[1];useEffect(function(){api('/api/llm/status').then(function(d){if(d)setL(d);});api('/api/kpis').then(function(d){if(d)setK(d);});api('/api/data-sources').then(function(d){if(d)setSrc(d);});},[]);var gr={};src.forEach(function(s){(gr[s.source_type]=gr[s.source_type]||[]).push(s);});var tl={weather_api:'Weather & NWP Models',satellite:'Satellite Imagery',iot:'IoT Sensors',grid_signal:'Grid Signals'};return(<div className="fade-in" style={{display:'flex',flexDirection:'column',gap:20}}>{kp&&<div><div style={{fontSize:16,fontWeight:600,marginBottom:12}}>Гүйцэтгэл (7 хоног)</div><div style={{display:'flex',gap:12,flexWrap:'wrap'}}><Stat label="Нарны өөрийн хэрэглээ" value={kp.solar_self_consumption_pct} unit="%" color="#f97316"/><Stat label="Сүлжээнээс хамааралгүй" value={kp.grid_independence_pct} unit="%" color="#1192b4"/><Stat label="Зардлын хэмнэлт" value={kp.cost_savings_pct} unit="%" color="#22c55e"/><Stat label="Сүлжээний импорт" value={kp.grid_import_events} unit="удаа"/></div></div>}{lm&&<div><div style={{display:'flex',alignItems:'center',gap:10,marginBottom:12}}><span style={{fontSize:16,fontWeight:600}}>AI оюуны давхарга</span><span className={'badge '+(lm.enabled?'b-grn':'b-org')}>{lm.enabled?'ХОЛБОГДСОН':'ИДЭВХГҮЙ'}</span></div><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(240px,1fr))',gap:10}}>{lm.capabilities.filter(function(c){return c.id!=='qa';}).map(function(c){return <div key={c.id} className="card card-sm"><div style={{fontSize:14,fontWeight:600,marginBottom:4}}>{c.id==='briefing'?'Нөхцөл байдлын тайлагнагч':c.id==='alert_triage'?'Дохионы ангилал':'Гажиг тайлбарлагч'}</div><div style={{fontSize:12,color:'#8a9bb0'}}>{c.description}</div></div>;})}</div>{!lm.enabled&&<div style={{marginTop:10,fontSize:13,color:'#8a9bb0',padding:'10px 16px',background:'rgba(249,115,22,.15)',borderRadius:10}}>AI боломжуудыг идэвхжүүлэхийн тулд <code className="mono" style={{color:'#f97316'}}>LLM_API_KEY</code>-г <code className="mono">.env</code> файлд тохируулна уу.</div>}</div>}<div><div style={{fontSize:16,fontWeight:600,marginBottom:12}}>Data Sources ({src.length})</div>{Object.keys(gr).map(function(type){return <div key={type} style={{marginBottom:16}}><div style={{fontSize:13,fontWeight:600,color:'#52c6e4',marginBottom:8}}>{tl[type]||type}</div><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(300px,1fr))',gap:8}}>{gr[type].map(function(s){return <div key={s.source_name} className="card card-sm" style={{padding:10}}><div style={{display:'flex',justifyContent:'space-between'}}><span className="mono" style={{fontSize:12,fontWeight:600}}>{s.source_name}</span><span className="badge b-grn" style={{fontSize:9}}>ACTIVE</span></div><div style={{fontSize:11,color:'#8a9bb0',marginTop:3,lineHeight:1.4}}>{s.description}</div></div>;})}</div></div>;})}</div></div>);}
+function IntelPage(){
+  var _l=useState(null),lm=_l[0],setL=_l[1];var _k=useState(null),kp=_k[0],setK=_k[1];var _s=useState([]),src=_s[0],setSrc=_s[1];
+  var _ops=useState(null),ops=_ops[0],setOps=_ops[1];
+  useEffect(function(){api('/api/llm/status').then(function(d){if(d)setL(d);});api('/api/kpis').then(function(d){if(d)setK(d);});api('/api/data-sources').then(function(d){if(d)setSrc(d);});api('/api/operational').then(function(d){if(d)setOps(d);});},[]);
+  var gr={};src.forEach(function(s){(gr[s.source_type]=gr[s.source_type]||[]).push(s);});
+  var tl={weather_api:'Цаг агаарын загвар',satellite:'Хиймэл дагуулын зураг',iot:'IoT мэдрэгч',grid_signal:'Сүлжээний дохио'};
+  var capMn={briefing:'Нөхцөл байдлын тайлагнагч',alert_triage:'Дохионы ангилал',anomaly:'Гажиг тайлбарлагч'};
+  return(<div className="fade-in" style={{display:'flex',flexDirection:'column',gap:24}}>
+    {kp&&<div><div className="section-title">Гүйцэтгэл (7 хоног)</div><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:10}}>
+      <Stat label="Нарны өөрийн хэрэглээ" value={kp.solar_self_consumption_pct} unit="%" color="var(--amber)"/>
+      <Stat label="Сүлжээнээс хамааралгүй" value={kp.grid_independence_pct} unit="%" color="var(--blue)"/>
+      <Stat label="Зардлын хэмнэлт" value={kp.cost_savings_pct} unit="%" color="var(--green)"/>
+      <Stat label="Сүлжээний импорт" value={kp.grid_import_events} unit="удаа" color={kp.grid_import_events>0?'var(--red)':'var(--green)'}/>
+    </div></div>}
+    {/* Engineering Metrics */}
+    {ops&&<div>
+      <div className="section-title">Инженерийн хяналт</div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(180px,1fr))',gap:10}}>
+        <div className="card card-sm"><div className="stat-label">Оргил эрэлт (сар)</div><div className="stat-value" style={{fontSize:22,color:ops.demand_charge_risk?'var(--red)':'var(--txt)'}}>{ops.peak_demand_kw}<span className="stat-unit">кВт</span></div>{ops.demand_charge_risk&&<div style={{fontSize:10,color:'var(--red)',marginTop:3}}>⚠ Эрэлтийн төлбөрийн эрсдэл</div>}</div>
+        <div className="card card-sm"><div className="stat-label">Нарны гүйцэтгэл</div><div className="stat-value" style={{fontSize:22,color:ops.solar_performance_ratio_pct>75?'var(--green)':ops.solar_performance_ratio_pct>50?'var(--amber)':'var(--red)'}}>{ops.solar_performance_ratio_pct}<span className="stat-unit">%</span></div><div className="stat-sub">бодит / онолын харьцаа</div></div>
+        <div className="card card-sm"><div className="stat-label">Таамаглалын нарийвчлал</div><div className="stat-value" style={{fontSize:22,color:ops.forecast_accuracy_pct>80?'var(--green)':'var(--amber)'}}>{ops.forecast_accuracy_pct}<span className="stat-unit">%</span></div></div>
+        <div className="card card-sm"><div className="stat-label">Шийдвэрийн чанар</div><div className="stat-value" style={{fontSize:22,color:ops.decision_quality_pct>=80?'var(--green)':'var(--amber)'}}>{ops.decision_quality_pct}<span className="stat-unit">%</span></div><div className="stat-sub">зөв шийдвэрийн хувь</div></div>
+        <div className="card card-sm"><div className="stat-label">Чадлын коэффициент</div><div className="stat-value" style={{fontSize:22,color:ops.pf_penalty_risk?'var(--red)':'var(--txt)'}}>{ops.avg_power_factor}</div>{ops.pf_penalty_risk&&<div style={{fontSize:10,color:'var(--red)',marginTop:3}}>⚠ Торгуулийн эрсдэл</div>}</div>
+      </div>
+    </div>}
+    {lm&&<div><div style={{display:'flex',alignItems:'center',gap:12,marginBottom:14}}><span className="section-title" style={{flex:'none',marginBottom:0}}>AI оюуны давхарга</span><span className={'badge '+(lm.enabled?'b-green':'b-amber')}>{lm.enabled?'ХОЛБОГДСОН':'ИДЭВХГҮЙ'}</span></div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(240px,1fr))',gap:10}}>
+        {lm.capabilities.filter(function(c){return c.id!=='qa';}).map(function(c){return<div key={c.id} className="card card-sm"><div style={{fontSize:13,fontWeight:700,marginBottom:4}}>{capMn[c.id]||c.id}</div><div style={{fontSize:11,color:'var(--txt3)',lineHeight:1.5}}>{c.description}</div></div>;})}
+      </div>
+      {!lm.enabled&&<div className="card card-sm" style={{marginTop:10,background:'var(--amber-g)'}}><div style={{fontSize:12,color:'var(--amber)'}}>AI боломжуудыг идэвхжүүлэхийн тулд <code className="mono" style={{color:'var(--amber)'}}>LLM_API_KEY</code>-г <code className="mono">.env</code> файлд тохируулна уу.</div></div>}
+    </div>}
+    <div><div className="section-title">Мэдээллийн эх сурвалж ({src.length})</div>
+      {Object.keys(gr).map(function(type){return<div key={type} style={{marginBottom:18}}>
+        <div style={{fontSize:12,fontWeight:600,color:'var(--blue)',marginBottom:8,letterSpacing:'.5px'}}>{tl[type]||type}</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:8}}>
+          {gr[type].map(function(s){return<div key={s.source_name} className="card card-sm" style={{padding:'10px 14px'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><span className="mono" style={{fontSize:11,fontWeight:600}}>{s.source_name}</span><span className="badge b-green" style={{fontSize:8}}>ACTIVE</span></div>
+            <div style={{fontSize:10,color:'var(--txt3)',marginTop:3,lineHeight:1.4}}>{s.description}</div>
+          </div>;})}
+        </div>
+      </div>;})}
+    </div>
+  </div>);
+}
 
 /* ═══ APP ═══ */
-function App(){var _t=useState('dashboard'),tab=_t[0],setTab=_t[1];var _s=useState(null),st=_s[0],setSt=_s[1];useEffect(function(){var ld=function(){api('/api/status').then(function(d){if(d)setSt(d);});};ld();var iv=setInterval(ld,5000);return function(){clearInterval(iv);};},[]);var tabs=[{id:'dashboard',label:'Хяналтын самбар',em:'📊'},{id:'decision',label:'Шийдвэрийн систем',em:'🧠'},{id:'history',label:'Түүх',em:'📈'},{id:'intelligence',label:'Мэдээлэл',em:'⚡'}];return(<div style={{minHeight:'100vh',display:'flex',flexDirection:'column'}}><header style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid #2e3a48',background:'#232d3a'}}><div style={{display:'flex',alignItems:'center',gap:12}}><div style={{width:36,height:36,borderRadius:'50%',background:'linear-gradient(135deg,#1192b4,#0d7a99)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,color:'#fff'}}>⚡</div><div><div style={{fontSize:15,fontWeight:700}}>БЭХС Удирдлага</div><div style={{fontSize:10,color:'#5a6b7e',letterSpacing:'1px',textTransform:'uppercase'}}>Энерги удирдлагын систем</div></div></div><nav style={{display:'flex',gap:4,background:'#1c2733',padding:4,borderRadius:14}}>{tabs.map(function(t){return <div key={t.id} className={'nav-i'+(tab===t.id?' on':'')} onClick={function(){setTab(t.id);}}><span>{t.em}</span> {t.label}</div>;})}</nav><div>{st?<span className="badge b-grn">ИДЭВХТЭЙ</span>:<span className="badge b-red">ХОЛБОГДООГҮЙ</span>}</div></header><main style={{flex:1,padding:'24px 28px',maxWidth:1400,margin:'0 auto',width:'100%'}}>{tab==='dashboard'&&<DashboardPage status={st}/>}{tab==='decision'&&<DecisionPage/>}{tab==='history'&&<HistoryPage/>}{tab==='intelligence'&&<IntelPage/>}</main><footer style={{padding:'12px 28px',borderTop:'1px solid #2e3a48',fontSize:11,color:'#5a6b7e',display:'flex',justifyContent:'space-between'}}><span>БЭХС Удирдлага v0.2.0</span><span className="mono">{st?st.system_mode+' · '+st.operating_mode:'...'}</span></footer></div>);}
+function App(){
+  var _t=useState('dashboard'),tab=_t[0],setTab=_t[1];var _s=useState(null),st=_s[0],setSt=_s[1];
+  useEffect(function(){var ld=function(){api('/api/status').then(function(d){if(d)setSt(d);});};ld();var iv=setInterval(ld,5000);return function(){clearInterval(iv);};},[]);
+  var tabs=[{id:'dashboard',label:'Хяналтын самбар',icon:'◫'},{id:'decision',label:'Шийдвэрийн систем',icon:'◉'},{id:'history',label:'Түүх',icon:'◧'},{id:'intelligence',label:'Мэдээлэл',icon:'◈'}];
+  return(<div style={{minHeight:'100vh',display:'flex',flexDirection:'column'}}>
+    <header style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 28px',borderBottom:'1px solid var(--card-border)',background:'rgba(247,248,251,0.88)',backdropFilter:'blur(20px)',position:'sticky',top:0,zIndex:100}}>
+      <div style={{display:'flex',alignItems:'center',gap:14}}>
+        <div style={{width:38,height:38,borderRadius:12,background:'var(--blue)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        </div>
+        <div><div style={{fontSize:15,fontWeight:700,letterSpacing:'.3px'}}>УХААЛАГ ХЯНАГЧ</div><div style={{fontSize:9,color:'var(--txt3)',letterSpacing:'2px',textTransform:'uppercase'}}>Энерги удирдлагын систем</div></div>
+      </div>
+      <nav className="nav-wrap">{tabs.map(function(t){return<div key={t.id} className={'nav-item'+(tab===t.id?' active':'')} onClick={function(){setTab(t.id);}}><span style={{fontSize:14,opacity:.6}}>{t.icon}</span> {t.label}</div>;})}</nav>
+      <div style={{display:'flex',alignItems:'center',gap:8}}>{st?<div style={{display:'flex',alignItems:'center',gap:6}}><div className="live-dot"/><span style={{fontSize:11,fontWeight:600,color:'var(--green)',letterSpacing:'.5px'}}>ИДЭВХТЭЙ</span></div>:<span className="badge b-red">ХОЛБОГДООГҮЙ</span>}</div>
+    </header>
+    <main style={{flex:1,padding:'24px 28px',maxWidth:1440,margin:'0 auto',width:'100%'}}>
+      {tab==='dashboard'&&<DashboardPage status={st}/>}
+      {tab==='decision'&&<DecisionPage/>}
+      {tab==='history'&&<HistoryPage/>}
+      {tab==='intelligence'&&<IntelPage/>}
+    </main>
+    <footer style={{padding:'10px 28px',borderTop:'1px solid var(--card-border)',fontSize:10,color:'var(--txt3)',display:'flex',justifyContent:'space-between',alignItems:'center',background:'var(--white)'}}>
+      <span style={{letterSpacing:'1px'}}>УХААЛАГ ХЯНАГЧ v0.3.0</span>
+      <span className="mono">{st?st.system_mode+' · '+st.operating_mode:'...'}</span>
+    </footer>
+  </div>);
+}
 ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
 </script>
 </body>
