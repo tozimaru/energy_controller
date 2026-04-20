@@ -148,16 +148,34 @@ function EnergyFlow(p){
 
   var ns=function(on,c){return{fill:on?'var(--white)':'var(--bg2)',stroke:on?c:'var(--card-border)',strokeWidth:on?2.5:1.5};};
 
-  var fl=function(on,d,key){return[
-    React.createElement('path',{key:key+'bg',d:d,fill:'none',stroke:on?'rgba(10,107,255,0.06)':'transparent',strokeWidth:on?16:0}),
-    React.createElement('path',{key:key+'l',d:d,fill:'none',
-      stroke:on?'var(--blue)':'var(--card-border)',
-      strokeWidth:on?2.5:1.5,
-      strokeDasharray:on?'10 6':'6 6',
-      style:on?{animation:'flowDash 1.2s linear infinite'}:{},
-      strokeLinecap:'round', opacity:on?0.7:0.5
-    })
-  ];};
+  var fl=function(on,d,key,particleColor){
+    var col=particleColor||'var(--blue)';
+    var elements=[
+      React.createElement('path',{key:key+'bg',d:d,fill:'none',stroke:on?col+'10':'transparent',strokeWidth:on?16:0}),
+      React.createElement('path',{key:key+'l',d:d,fill:'none',
+        stroke:on?col:'var(--card-border)',
+        strokeWidth:on?2.5:1.5,
+        strokeDasharray:on?'10 6':'6 6',
+        style:on?{animation:'flowDash 1.2s linear infinite'}:{},
+        strokeLinecap:'round', opacity:on?0.7:0.5
+      })
+    ];
+    // Add animated particles for active flows
+    if(on){
+      [0,1,2].forEach(function(n){
+        elements.push(React.createElement('circle',{key:key+'p'+n,r:4,fill:col,opacity:0.8},
+          React.createElement('animateMotion',{dur:(1.8+n*0.4)+'s',repeatCount:'indefinite',begin:n*0.6+'s',
+            path:d})
+        ));
+        // Glow particle
+        elements.push(React.createElement('circle',{key:key+'pg'+n,r:8,fill:col,opacity:0.15},
+          React.createElement('animateMotion',{dur:(1.8+n*0.4)+'s',repeatCount:'indefinite',begin:n*0.6+'s',
+            path:d})
+        ));
+      });
+    }
+    return elements;
+  };
 
   var label=function(x,y,text,show){
     if(!show)return null;
@@ -180,7 +198,7 @@ function EnergyFlow(p){
       {fl(solarToBattery,'M'+SX+' '+(SY+50)+' Q'+(SX+80)+' '+(BY)+' '+BX+' '+BY,'stb')}
       {fl(batteryToFactory,'M'+(BX+60)+' '+BY+' Q'+(FX-80)+' '+BY+' '+FX+' '+(FY+50),'btf')}
       {fl(solarToFactory,'M'+(SX+40)+' '+SY+' Q'+BX+' '+(SY-40)+' '+(FX-40)+' '+FY,'stf')}
-      {fl(gridOn,'M'+GX+' '+(GY-40)+' Q'+(GX+80)+' '+(BY+20)+' '+(BX-10)+' '+(BY+10),'gtb')}
+      {fl(gridOn,'M'+GX+' '+(GY-40)+' Q'+(GX+80)+' '+(BY+20)+' '+(BX-10)+' '+(BY+10),'gtb','var(--red)')}
 
       {/* SOLAR NODE */}
       <g>
@@ -354,7 +372,7 @@ function DashboardPage(p){
   var _cfg=useState(null),cfg=_cfg[0],setCfg=_cfg[1];var _showCfg=useState(true),showCfg=_showCfg[0],setShowCfg=_showCfg[1];
   var _prof=useState(null),prof=_prof[0],setProf=_prof[1];
   useEffect(function(){api('/api/scenarios').then(function(d){if(d)setSc(d);});api('/api/config').then(function(d){if(d)setCfg(d);});api('/api/today/profile').then(function(d){if(d)setProf(d);});},[]);
-  var run=function(){if(!sel)return;setLd(true);setRes(null);api('/api/intraday/evaluate?scenario_id='+sel).then(function(d){setRes(d);setLd(false);});};
+  var run=function(){}; // scenarios auto-evaluate on click
   if(!st)return<Loading text="Системд холбогдож байна..."/>;
   var b=st.battery,s=st.solar,f=st.factory,g=st.grid;
   var dSoc=res?res.sim_soc:b.soc_pct,dSolar=res?res.sim_solar_kw:s.power_kw,dLoad=res?res.sim_load_kw:f.power_kw;
@@ -369,54 +387,13 @@ function DashboardPage(p){
   var uc={routine:'var(--green)',advisory:'var(--amber)',urgent:'var(--amber)',critical:'var(--red)'};
   var tariffMn=function(t){return(t||'').replace('off_peak','Хямдралтай').replace('peak','Оргил').replace('shoulder','Шилжилтийн');};
   return(<div className="fade-in" style={{display:'flex',flexDirection:'column',gap:20}}>
-    {/* Status bar */}
-    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:12}}>
-      <div style={{display:'flex',alignItems:'center',gap:16}}>
-        <div style={{display:'flex',alignItems:'baseline',gap:8}}><span style={{fontSize:12,color:'var(--txt3)',letterSpacing:'1px',textTransform:'uppercase'}}>Огноо</span><span className="mono" style={{fontSize:14,color:'var(--txt2)'}}>{ds}</span></div>
-        <div className="mono" style={{fontSize:28,fontWeight:700,color:'var(--blue)',letterSpacing:'2px'}}>{ts}</div>
-        {res&&<span className="badge b-amber">СИМУЛЯЦИ</span>}
-        {res&&<span style={{fontSize:12,color:'var(--txt3)'}}>{wMn(res.weather_type)}</span>}
-      </div>
-      <div style={{display:'flex',alignItems:'center',gap:8}}>
-        <span style={{fontSize:11,color:'var(--txt3)',letterSpacing:'1px',textTransform:'uppercase'}}>Тариф</span>
-        <span style={{fontSize:13,fontWeight:600,color:'var(--txt2)'}}>{tariffMn(g.tariff_period)}</span>
-        <span className="mono" style={{fontSize:14,fontWeight:700,color:'var(--blue)'}}>${g.current_rate}/кВтц</span>
-      </div>
-    </div>
-    {/* Stats */}
-    <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
-      <Stat label="Нарны гаралт" value={dSolar.toFixed(1)} unit="кВт" color="var(--amber)" sub={s.daily_total_kwh+' кВтц өнөөдөр'}/>
-      <Stat label="Үйлдвэрийн ачаалал" value={dLoad.toFixed(1)} unit="кВт" sub={f.daily_total_kwh+' кВтц өнөөдөр'}/>
-      <Stat label="Батерейн хэм" value={b.temperature_c} unit="°C" color={b.temperature_c>35?'var(--red)':'var(--txt)'}/>
-      <Stat label="Эрүүл мэнд" value={b.health_pct} unit="%" color="var(--green)"/>
-    </div>
-    {/* Main: Gauge + Flow */}
-    <div style={{display:'flex',gap:16,flexWrap:'wrap'}}>
-      <div className="card card-accent" style={{flex:'0 0 250px',textAlign:'center',display:'flex',flexDirection:'column',justifyContent:'center'}}>
-        <SocGauge soc={dSoc} charging={!res&&b.charge_state==='charging'}/>
-        <div style={{marginTop:14,fontSize:13,color:'var(--txt2)'}}>Ашиглах боломжтой: <span className="mono" style={{color:'var(--txt)',fontWeight:600}}>{dUsable} кВтц</span></div>
-        <div style={{marginTop:8}}>{dCritical?<span className="badge b-red">ЭГЗЭГТЭЙ</span>:<span className="badge b-green">ХЭВИЙН</span>}</div>
-        <div style={{marginTop:10,fontSize:11,color:'var(--txt3)'}}>Ажиллах: <span className="mono" style={{color:dRuntime<2?'var(--red)':'var(--txt2)',fontWeight:600}}>{dRuntime>50?'99+':dRuntime} цаг</span></div>
-      </div>
-      <EnergyFlow solar={dSolar} load={dLoad} soc={dSoc} gridOn={gridOn} batDischarge={dLoad>dSolar} flowData={flow}/>
-    </div>
-    {/* 24-hour profile chart */}
-    {(prof||res)&&<DayProfileChart
-      solar={res&&res.day_profile?res.day_profile.solar:(prof?prof.solar:[])}
-      load={res&&res.day_profile?res.day_profile.load:(prof?prof.load:[])}
-      currentHour={simH||(new Date().getHours()+new Date().getMinutes()/60)}/>}
-    {/* System/Mode */}
-    <div style={{display:'flex',gap:10}}>
-      <div className="card card-sm" style={{flex:1}}><div className="stat-label">Систем</div><div style={{fontSize:15,fontWeight:600,marginTop:2,display:'flex',alignItems:'center',gap:8}}>{st.system_mode==='simulated'?'Симуляци':'Бодит'}<div style={{width:7,height:7,borderRadius:'50%',background:st.system_mode==='simulated'?'var(--amber)':'var(--green)'}}/></div></div>
-      <div className="card card-sm" style={{flex:1}}><div className="stat-label">Горим</div><div style={{fontSize:15,fontWeight:600,marginTop:2}}>{st.operating_mode==='autonomous'?'Автомат':st.operating_mode==='assisted'?'Туслах':'Гар'}</div></div>
-    </div>
-    {/* System Assumptions */}
+    {/* System Assumptions — at the very top */}
     {cfg&&<div>
       <div style={{display:'flex',alignItems:'center',gap:8,cursor:'pointer',padding:'8px 0'}} onClick={function(){setShowCfg(!showCfg);}}>
         <span style={{fontSize:12,fontWeight:600,color:'var(--txt3)',textTransform:'uppercase',letterSpacing:'1px'}}>Симуляцийн таамаглалууд</span>
         <span style={{fontSize:11,color:'var(--txt3)',transform:showCfg?'rotate(180deg)':'rotate(0)',transition:'transform .2s'}}>▼</span>
       </div>
-      {showCfg&&<div className="card card-sm slide-up" style={{marginBottom:8,background:'var(--bg2)',borderColor:'var(--card-border)'}}>
+      {showCfg&&<div className="card card-sm slide-up" style={{marginBottom:4,background:'var(--bg2)',borderColor:'var(--card-border)'}}>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))',gap:16,fontSize:12}}>
           <div>
             <div style={{fontWeight:700,color:'var(--blue)',marginBottom:8,fontSize:11,letterSpacing:'1px',textTransform:'uppercase'}}>Батерей (БЭХС)</div>
@@ -460,15 +437,69 @@ function DashboardPage(p){
         </div>
       </div>}
     </div>}
-    {/* Intraday */}
-    <div style={{borderTop:'1px solid var(--card-border)',paddingTop:24}}>
-      <div className="section-title">Нөхцөл байдлын үнэлгээ</div>
-      <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:14}}>
-        <select value={sel||''} onChange={function(e){setSel(e.target.value||null);setRes(null);}}><option value="">— Нөхцөл сонгох —</option>{scenarios.map(function(sc){return<option key={sc.id} value={sc.id}>{sc.title}</option>;})}</select>
-        <button className="btn btn-primary" onClick={run} disabled={ld||!sel}>{ld?<span>Боловсруулж байна <Dots/></span>:'▶ Үнэлэх'}</button>
-        {res&&res.sim_hour&&<span className="mono" style={{fontSize:13,color:'var(--txt3)'}}>Цаг: {String(Math.floor(res.sim_hour)).padStart(2,'0')}:{res.sim_hour%1?'30':'00'}</span>}
-        {res&&res.sim_hour&&(res.sim_hour>=23||res.sim_hour<6)&&<span className="badge b-blue">ХЯМДРАЛТАЙ ЦАГИЙН БҮС</span>}
+    {/* Status bar */}
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:12}}>
+      <div style={{display:'flex',alignItems:'center',gap:16}}>
+        <div style={{display:'flex',alignItems:'baseline',gap:8}}><span style={{fontSize:12,color:'var(--txt3)',letterSpacing:'1px',textTransform:'uppercase'}}>Огноо</span><span className="mono" style={{fontSize:14,color:'var(--txt2)'}}>{ds}</span></div>
+        <div className="mono" style={{fontSize:28,fontWeight:700,color:'var(--blue)',letterSpacing:'2px'}}>{ts}</div>
+        {res&&<span className="badge b-amber">СИМУЛЯЦИ</span>}
+        {res&&<span style={{fontSize:12,color:'var(--txt3)'}}>{wMn(res.weather_type)}</span>}
       </div>
+      <div style={{display:'flex',alignItems:'center',gap:8}}>
+        <span style={{fontSize:11,color:'var(--txt3)',letterSpacing:'1px',textTransform:'uppercase'}}>Тариф</span>
+        <span style={{fontSize:13,fontWeight:600,color:'var(--txt2)'}}>{tariffMn(g.tariff_period)}</span>
+        <span className="mono" style={{fontSize:14,fontWeight:700,color:'var(--blue)'}}>${g.current_rate}/кВтц</span>
+      </div>
+    </div>
+    {/* Stats */}
+    <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+      <Stat label="Нарны гаралт" value={dSolar.toFixed(1)} unit="кВт" color="var(--amber)" sub={s.daily_total_kwh+' кВтц өнөөдөр'}/>
+      <Stat label="Үйлдвэрийн ачаалал" value={dLoad.toFixed(1)} unit="кВт" sub={f.daily_total_kwh+' кВтц өнөөдөр'}/>
+      <Stat label="Батерейн хэм" value={b.temperature_c} unit="°C" color={b.temperature_c>35?'var(--red)':'var(--txt)'}/>
+      <Stat label="Системийн статус" value={b.health_pct} unit="%" color="var(--green)"/>
+    </div>
+    {/* Main: Gauge + Flow */}
+    <div style={{display:'flex',gap:16,flexWrap:'wrap'}}>
+      <div className="card card-accent" style={{flex:'0 0 250px',textAlign:'center',display:'flex',flexDirection:'column',justifyContent:'center'}}>
+        <SocGauge soc={dSoc} charging={!res&&b.charge_state==='charging'}/>
+        <div style={{marginTop:14,fontSize:13,color:'var(--txt2)'}}>Ашиглах боломжтой: <span className="mono" style={{color:'var(--txt)',fontWeight:600}}>{dUsable} кВтц</span></div>
+        <div style={{marginTop:8}}>{dCritical?<span className="badge b-red">ЭГЗЭГТЭЙ</span>:<span className="badge b-green">ХЭВИЙН</span>}</div>
+        <div style={{marginTop:10,fontSize:11,color:'var(--txt3)'}}>Ажиллах: <span className="mono" style={{color:dRuntime<2?'var(--red)':'var(--txt2)',fontWeight:600}}>{dRuntime>50?'99+':dRuntime} цаг</span></div>
+      </div>
+      <EnergyFlow solar={dSolar} load={dLoad} soc={dSoc} gridOn={gridOn} batDischarge={dLoad>dSolar} flowData={flow}/>
+    </div>
+    {/* 24-hour profile chart */}
+    {(prof||res)&&<DayProfileChart
+      solar={res&&res.day_profile?res.day_profile.solar:(prof?prof.solar:[])}
+      load={res&&res.day_profile?res.day_profile.load:(prof?prof.load:[])}
+      currentHour={simH||(new Date().getHours()+new Date().getMinutes()/60)}/>}
+    {/* Scenario evaluation — directly under the chart */}
+    <div style={{borderTop:'1px solid var(--card-border)',paddingTop:20}}>
+      <div className="section-title">Нөхцөл байдлын үнэлгээ</div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(180px,1fr))',gap:8,marginBottom:14}}>
+        {scenarios.map(function(sc){
+          var isActive=sel===sc.id;
+          var catC={routine:'var(--green)',stress:'var(--red)',weather:'var(--amber)',economic:'var(--blue)',anomaly:'var(--purple)'};
+          var color=catC[sc.category]||'var(--txt3)';
+          return(<div key={sc.id} className={'card card-sm sc-card'+(isActive?' sel':'')}
+            style={{padding:'10px 12px',cursor:'pointer'}}
+            onClick={function(){
+              setSel(sc.id);setRes(null);setLd(true);
+              api('/api/intraday/evaluate?scenario_id='+sc.id).then(function(d){setRes(d);setLd(false);});
+            }}>
+            <div style={{fontSize:12,fontWeight:700,marginBottom:2}}>{sc.title.split(' — ')[0]}</div>
+            <div style={{fontSize:10,color:color,fontWeight:500,marginBottom:4}}>{sc.title.includes(' — ')?sc.title.split(' — ')[1]:''}</div>
+            <div style={{display:'flex',gap:4}}>
+              <span className="badge b-blue" style={{fontSize:8,padding:'2px 6px'}}>SoC {sc.initial_soc}%</span>
+              <span className="badge b-amber" style={{fontSize:8,padding:'2px 6px'}}>{wMn(sc.weather)}</span>
+            </div>
+          </div>);
+        })}
+      </div>
+      {res&&res.sim_hour&&<div style={{display:'flex',alignItems:'center',gap:8,marginBottom:10}}>
+        <span className="mono" style={{fontSize:13,color:'var(--txt3)'}}>Үнэлгээний цаг: {String(Math.floor(res.sim_hour)).padStart(2,'0')}:{res.sim_hour%1?'30':'00'}</span>
+        {(res.sim_hour>=23||res.sim_hour<6)&&<span className="badge b-blue">ХЯМДРАЛТАЙ ЦАГИЙН БҮС</span>}
+      </div>}
       {ld&&<Loading text="Өгөгдлийг боловсруулж, шинжилгээ хийж байна..."/>}
       {res&&!ld&&(<div className="slide-up" style={{display:'flex',gap:16,flexWrap:'wrap'}}>
         <div style={{flex:'1 1 300px',display:'flex',flexDirection:'column',gap:10}}>
@@ -510,7 +541,7 @@ function DecisionPage(){
       <div><div style={{fontSize:20,fontWeight:700,marginBottom:2}}>Шийдвэрийн систем</div><div style={{fontSize:13,color:'var(--txt3)'}}>Нөхцөл байдлыг сонгон, шийдвэрийн үндэслэлийг алхам алхмаар харна уу</div></div>
       <button className="btn btn-primary" onClick={run} disabled={ld}>{ld?<span>Боловсруулж байна <Dots/></span>:'▶ Шийдвэр гаргах'}</button>
     </div>
-    <div className="info-bar">📋 Орой бүр систем маргаашийн цаг агаар, нарны таамаглал, үйлдвэрийн хуваарийг шинжилж, шөнийн цэнэглэлтийн шийдвэр гаргана.</div>
+    <div className="info-bar">Орой бүр систем маргаашийн цаг агаар, нарны таамаглал, үйлдвэрийн хуваарийг шинжилж, шөнийн цэнэглэлтийн шийдвэр гаргана.</div>
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:10}}>
       {sc.map(function(s){var color=catC[s.category]||'var(--txt3)';return(<div key={s.id} className={'card card-sm sc-card'+(sel===s.id?' sel':'')} onClick={function(){setSel(s.id===sel?null:s.id);}}>
         <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:6}}>
@@ -539,7 +570,7 @@ function DecisionPage(){
       <div style={{flex:'1 1 340px',order:1,opacity:sr?1:0,transform:sr?'translateY(0)':'translateY(24px)',transition:'all .7s cubic-bezier(0.4,0,0.2,1)'}}>
         <div className="card card-accent" style={{borderColor:dec.decision==='charge'?'var(--blue)':'var(--green)',borderWidth:2}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}}>
-            <span style={{fontSize:20,fontWeight:800}}>{dec.decision==='charge'?'⚡ ЦЭНЭГЛЭХ':'✅ ХҮЛЭЭХ'}</span>
+            <span style={{fontSize:20,fontWeight:800}}>{dec.decision==='charge'?'► ЦЭНЭГЛЭХ':'✓ ХҮЛЭЭХ'}</span>
             <span className={'badge '+(dec.risk_score>.3?'b-amber':'b-green')}>Эрсдэл {(dec.risk_score*100).toFixed(0)}%</span>
           </div>
           {dec.scenario&&<div style={{fontSize:11,color:'var(--txt3)',marginBottom:12}}>Нөхцөл: {dec.scenario.title}</div>}
@@ -557,31 +588,173 @@ function DecisionPage(){
   </div>);
 }
 
+/* ═══ WEEKLY SUMMARY CHART ═══ */
+function WeeklyChart(p){
+  var days=p.days;if(!days||days.length<1)return null;
+  var W=700,H=220,padL=50,padR=16,padT=24,padB=40;
+  var cW=W-padL-padR,cH=H-padT-padB;
+  var n=days.length;
+  var mx=0;
+  days.forEach(function(d){if(d.solar_kwh>mx)mx=d.solar_kwh;if(d.load_kwh>mx)mx=d.load_kwh;});
+  mx=Math.ceil(mx/500)*500;if(mx<1000)mx=1000;
+  var barW=Math.min(28,cW/n/3);
+  var gap=cW/n;
+
+  return(<svg viewBox={'0 0 '+W+' '+H} style={{width:'100%',height:H,display:'block'}}>
+    {/* Grid lines */}
+    {[0,1,2,3,4].map(function(i){var v=mx*(i/4);var y=padT+cH-(v/mx)*cH;return(<g key={i}>
+      <line x1={padL} y1={y} x2={padL+cW} y2={y} stroke="var(--card-border)" strokeWidth="0.5"/>
+      <text x={padL-6} y={y+3} textAnchor="end" fill="var(--txt3)" fontSize="9" fontFamily="'JetBrains Mono'">{v.toFixed(0)}</text>
+    </g>);})}
+    {/* Bars */}
+    {days.map(function(d,i){
+      var cx=padL+gap*i+gap/2;
+      var solH=(d.solar_kwh/mx)*cH;
+      var ldH=(d.load_kwh/mx)*cH;
+      var solY=padT+cH-solH;
+      var ldY=padT+cH-ldH;
+      var isWe=d.is_weekend;
+      var isActive=p.activeDate===d.date;
+      return(<g key={d.date} style={{cursor:'pointer'}} onClick={function(){if(p.onSelect)p.onSelect(d.date);}}>
+        {/* Hover/active bg */}
+        <rect x={cx-gap/2+2} y={padT} width={gap-4} height={cH} rx="4" fill={isActive?'var(--blue-g)':'transparent'}/>
+        {/* Solar bar */}
+        <rect x={cx-barW-2} y={solY} width={barW} height={solH} rx="3" fill="var(--amber)" opacity={isWe?0.4:0.7}/>
+        {/* Load bar */}
+        <rect x={cx+2} y={ldY} width={barW} height={ldH} rx="3" fill="var(--blue)" opacity={isWe?0.4:0.7}/>
+        {/* Grid import indicator */}
+        {d.grid_imports>0&&<circle cx={cx} cy={padT+10} r="8" fill="var(--red)" opacity="0.8"/>}
+        {d.grid_imports>0&&<text x={cx} y={padT+14} textAnchor="middle" fill="#fff" fontSize="9" fontWeight="700">{d.grid_imports}</text>}
+        {/* Date label */}
+        <text x={cx} y={H-20} textAnchor="middle" fill={isActive?'var(--blue)':'var(--txt3)'} fontSize="9" fontWeight={isActive?'700':'400'} fontFamily="'JetBrains Mono'">{d.date.slice(5)}</text>
+        {/* Weekend/weekday label */}
+        <text x={cx} y={H-8} textAnchor="middle" fill="var(--txt3)" fontSize="8">{isWe?'Амралт':d.weather.slice(0,8)}</text>
+      </g>);
+    })}
+    {/* Y-axis label */}
+    <text x="6" y={padT+cH/2} textAnchor="middle" fill="var(--txt3)" fontSize="9" fontFamily="'JetBrains Mono'" transform={'rotate(-90 6 '+(padT+cH/2)+')'}>кВтц</text>
+  </svg>);
+}
+
+/* ═══ DAY DETAIL OVERLAY CHART ═══ */
+function DayDetailChart(p){
+  var solar=p.solar,load=p.load,soc=p.soc;
+  if(!solar||solar.length<10)return null;
+  var W=700,H=200,padL=42,padR=40,padT=16,padB=24;
+  var cW=W-padL-padR,cH=H-padT-padB;
+  var mx=0;
+  for(var i=0;i<solar.length;i++){var sv=solar[i].power_kw||solar[i];var lv=load[i]?load[i].power_kw||load[i]:0;if(sv>mx)mx=sv;if(lv>mx)mx=lv;}
+  mx=Math.ceil(mx/50)*50;if(mx<100)mx=100;
+  var xAt=function(i){return padL+(i/(solar.length-1))*cW;};
+  var yAt=function(v){return padT+cH-((v/mx)*cH);};
+  // Solar
+  var solPts=[],ldPts=[];
+  for(var i=0;i<solar.length;i++){
+    var sv=solar[i].power_kw!==undefined?solar[i].power_kw:solar[i];
+    var lv=load[i]?(load[i].power_kw!==undefined?load[i].power_kw:load[i]):0;
+    solPts.push(xAt(i)+','+yAt(sv));
+    ldPts.push(xAt(i)+','+yAt(lv));
+  }
+  var solLine=solPts.join(' ');var ldLine=ldPts.join(' ');
+  var solArea=padL+','+(padT+cH)+' '+solLine+' '+(padL+cW)+','+(padT+cH);
+  // SoC on secondary axis
+  var socPts=[];
+  if(soc&&soc.length>1){
+    var socMax=100;
+    for(var i=0;i<soc.length;i++){
+      var sx=padL+(i/(soc.length-1))*cW;
+      var sy=padT+cH-((soc[i]/socMax)*cH);
+      socPts.push(sx+','+sy);
+    }
+  }
+  var bandX=function(h){return padL+(h/24)*cW;};
+  return(<svg viewBox={'0 0 '+W+' '+H} style={{width:'100%',height:H,display:'block'}}>
+    {/* Peak band */}
+    <rect x={bandX(9)} y={padT} width={bandX(18)-bandX(9)} height={cH} fill="rgba(220,50,50,0.04)"/>
+    {/* Grid */}
+    {[0,1,2,3,4].map(function(i){var v=mx*(i/4);var y=yAt(v);return <line key={i} x1={padL} y1={y} x2={padL+cW} y2={y} stroke="var(--card-border)" strokeWidth="0.5"/>;})}
+    {/* Solar area */}
+    <polygon points={solArea} fill="rgba(232,133,10,0.12)"/>
+    <polyline points={solLine} fill="none" stroke="var(--amber)" strokeWidth="2" strokeLinejoin="round"/>
+    {/* Load line */}
+    <polyline points={ldLine} fill="none" stroke="var(--blue)" strokeWidth="2" strokeLinejoin="round" strokeDasharray="4 2"/>
+    {/* SoC line (secondary axis) */}
+    {socPts.length>0&&<polyline points={socPts.join(' ')} fill="none" stroke="var(--green)" strokeWidth="1.5" strokeLinejoin="round" opacity="0.6"/>}
+    {/* Labels */}
+    {[0,6,12,18,24].map(function(h){return <text key={h} x={bandX(h)} y={H-4} textAnchor="middle" fill="var(--txt3)" fontSize="9" fontFamily="'JetBrains Mono'">{h}:00</text>;})}
+    <text x={padL-6} y={padT+8} textAnchor="end" fill="var(--txt3)" fontSize="8" fontFamily="'JetBrains Mono'">{mx}</text>
+    <text x={padL-6} y={padT+cH} textAnchor="end" fill="var(--txt3)" fontSize="8" fontFamily="'JetBrains Mono'">0</text>
+    {/* Secondary axis label for SoC */}
+    {socPts.length>0&&<g>
+      <text x={padL+cW+8} y={padT+8} fill="var(--green)" fontSize="8" fontFamily="'JetBrains Mono'" opacity="0.6">100%</text>
+      <text x={padL+cW+8} y={padT+cH} fill="var(--green)" fontSize="8" fontFamily="'JetBrains Mono'" opacity="0.6">0%</text>
+    </g>}
+  </svg>);
+}
+
 /* ═══ HISTORY ═══ */
 function HistoryPage(){
   var _d=useState([]),days=_d[0],setD=_d[1];var _dt=useState(null),det=_dt[0],setDt=_dt[1];
   useEffect(function(){api('/api/history').then(function(d){if(d)setD(d);});},[]);
+  var selectDay=function(date){api('/api/history/'+date).then(function(x){setDt(x);});};
+  // Compute weekly totals
+  var weekSolar=0,weekLoad=0,weekGrid=0,weekCharge=0;
+  days.forEach(function(d){weekSolar+=d.solar_kwh;weekLoad+=d.load_kwh;weekGrid+=d.grid_imports;weekCharge+=d.night_charge_kwh;});
   return(<div className="fade-in" style={{display:'flex',flexDirection:'column',gap:16}}>
     <div style={{fontSize:20,fontWeight:700}}>7 хоногийн түүх</div>
-    <div className="info-bar">📊 Сүүлийн 7 хоногийн энергийн бүртгэл. Өдөр бүрийн нарны үйлдвэрлэл, үйлдвэрийн хэрэглээ, сүлжээний импорт харьцуулна.</div>
+    {/* Weekly summary stats */}
+    {days.length>0&&<div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+      <Stat label="Нарны нийт" value={weekSolar.toFixed(0)} unit="кВтц" color="var(--amber)"/>
+      <Stat label="Ачааллын нийт" value={weekLoad.toFixed(0)} unit="кВтц"/>
+      <Stat label="Нарны хамрах хувь" value={Math.round(weekSolar/Math.max(weekLoad,1)*100)} unit="%" color={weekSolar/weekLoad>0.35?'var(--green)':'var(--amber)'}/>
+      <Stat label="Сүлжээний импорт" value={weekGrid} unit="удаа" color={weekGrid>0?'var(--red)':'var(--green)'}/>
+    </div>}
+    {/* Weekly bar chart */}
+    {days.length>0&&<div className="card card-accent" style={{padding:'16px 20px'}}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
+        <span style={{fontSize:13,fontWeight:600,color:'var(--txt2)',textTransform:'uppercase',letterSpacing:'1px'}}>Долоо хоногийн харьцуулалт</span>
+        <div style={{display:'flex',gap:14,fontSize:10,color:'var(--txt3)'}}>
+          <span style={{display:'flex',alignItems:'center',gap:4}}><span style={{width:10,height:10,background:'var(--amber)',display:'inline-block',borderRadius:2,opacity:0.7}}></span> Нарны</span>
+          <span style={{display:'flex',alignItems:'center',gap:4}}><span style={{width:10,height:10,background:'var(--blue)',display:'inline-block',borderRadius:2,opacity:0.7}}></span> Ачаалал</span>
+          <span style={{display:'flex',alignItems:'center',gap:4}}><span style={{width:6,height:6,background:'var(--red)',display:'inline-block',borderRadius:'50%'}}></span> Сүлжээ</span>
+        </div>
+      </div>
+      <WeeklyChart days={days} activeDate={det?det.date:null} onSelect={selectDay}/>
+    </div>}
+    {/* Day cards */}
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(190px,1fr))',gap:10}}>
-      {days.map(function(d){var isA=det&&det.date===d.date;return(<div key={d.date} className={'card card-sm sc-card'+(isA?' sel':'')} onClick={function(){api('/api/history/'+d.date).then(function(x){setDt(x);});}}>
+      {days.map(function(d){var isA=det&&det.date===d.date;return(<div key={d.date} className={'card card-sm sc-card'+(isA?' sel':'')} onClick={function(){selectDay(d.date);}}>
         <div style={{fontSize:14,fontWeight:700,marginBottom:2}}>{d.date}</div>
         <div style={{fontSize:11,color:'var(--txt3)',marginBottom:8}}>{d.weather} {d.is_weekend?'(амралт)':''}</div>
         <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>
-          <span className="badge b-amber" style={{fontSize:9}}>☀ {d.solar_kwh} кВтц</span>
-          <span className="badge b-blue" style={{fontSize:9}}>🏭 {d.load_kwh} кВтц</span>
-          {d.grid_imports>0&&<span className="badge b-red" style={{fontSize:9}}>⚡ {d.grid_imports}</span>}
+          <span className="badge b-amber" style={{fontSize:9}}>НАР {d.solar_kwh} кВтц</span>
+          <span className="badge b-blue" style={{fontSize:9}}>АЧААЛАЛ {d.load_kwh} кВтц</span>
+          {d.grid_imports>0&&<span className="badge b-red" style={{fontSize:9}}>СҮЛЖЭЭ {d.grid_imports}</span>}
         </div>
       </div>);})}
     </div>
+    {/* Day detail */}
     {det&&(<div className="slide-up card">
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}}><div style={{fontSize:16,fontWeight:700}}>{det.date}</div><span className="badge b-amber">{det.weather_label}</span></div>
-      <div style={{marginBottom:16}}><div style={{fontSize:12,fontWeight:600,color:'var(--txt2)',marginBottom:6}}>Нарны үйлдвэрлэл (кВт)</div><MiniChart data={det.solar_profile.map(function(s){return s.power_kw;})} height={140} color="var(--amber)" id="hist"/></div>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
+        <div style={{fontSize:16,fontWeight:700}}>{det.date}</div>
+        <span className="badge b-amber">{det.weather_label}</span>
+      </div>
+      <div style={{marginBottom:12}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:6}}>
+          <span style={{fontSize:12,fontWeight:600,color:'var(--txt2)'}}>Нарны үйлдвэрлэл vs Ачаалал vs SoC</span>
+          <div style={{display:'flex',gap:12,fontSize:9,color:'var(--txt3)'}}>
+            <span style={{display:'flex',alignItems:'center',gap:3}}><span style={{width:12,height:2,background:'var(--amber)',display:'inline-block'}}></span> Нар</span>
+            <span style={{display:'flex',alignItems:'center',gap:3}}><span style={{width:12,height:2,background:'var(--blue)',display:'inline-block',borderTop:'1px dashed var(--blue)'}}></span> Ачаалал</span>
+            <span style={{display:'flex',alignItems:'center',gap:3}}><span style={{width:12,height:2,background:'var(--green)',display:'inline-block',opacity:0.6}}></span> SoC %</span>
+          </div>
+        </div>
+        <DayDetailChart solar={det.solar_profile} load={det.load_profile} soc={det.soc_trajectory}/>
+      </div>
       <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
         <Stat label="Нарны нийт" value={det.solar_total_kwh} unit="кВтц" color="var(--amber)"/>
         <Stat label="Ачааллын нийт" value={det.load_total_kwh} unit="кВтц"/>
         <Stat label="Шөнийн цэнэглэлт" value={det.night_charge_kwh} unit="кВтц" color="var(--blue)"/>
+        <Stat label="Нарны хамрах" value={Math.round(det.solar_total_kwh/Math.max(det.load_total_kwh,1)*100)} unit="%" color={det.solar_total_kwh/det.load_total_kwh>0.35?'var(--green)':'var(--amber)'}/>
       </div>
     </div>)}
   </div>);
@@ -593,7 +766,7 @@ function IntelPage(){
   var _ops=useState(null),ops=_ops[0],setOps=_ops[1];
   useEffect(function(){api('/api/llm/status').then(function(d){if(d)setL(d);});api('/api/kpis').then(function(d){if(d)setK(d);});api('/api/data-sources').then(function(d){if(d)setSrc(d);});api('/api/operational').then(function(d){if(d)setOps(d);});},[]);
   var gr={};src.forEach(function(s){(gr[s.source_type]=gr[s.source_type]||[]).push(s);});
-  var tl={weather_api:'Цаг агаарын загвар',satellite:'Хиймэл дагуулын зураг',iot:'IoT мэдрэгч',grid_signal:'Сүлжээний дохио'};
+  var tl={weather_api:'Цаг агаарын загвар',satellite:'Хиймэл дагуулын зураг',iot:'IoT мэдрэгч',grid_signal:'Сүлжээний дохио',ml_model:'AI / Машин сургалт',scada:'Үйлдвэрийн интеграци'};
   var capMn={briefing:'Нөхцөл байдлын тайлагнагч',alert_triage:'Дохионы ангилал',anomaly:'Гажиг тайлбарлагч'};
   return(<div className="fade-in" style={{display:'flex',flexDirection:'column',gap:24}}>
     {kp&&<div><div className="section-title">Гүйцэтгэл (7 хоног)</div><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:10}}>

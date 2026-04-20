@@ -12,7 +12,7 @@ WEATHER_MN = {"clear":"Цэлмэг","mostly_clear":"Ихэвчлэн цэлмэ
 @dataclass
 class ThinkingStep:
     step_id: int; title: str; category: str; narrative: str
-    data: dict = field(default_factory=dict); confidence: float = 1.0; icon: str = "🔍"
+    data: dict = field(default_factory=dict); confidence: float = 1.0; icon: str = "○"
     def to_dict(self): return asdict(self)
 
 @dataclass
@@ -25,7 +25,7 @@ class DecisionEngine:
     def __init__(self):
         self.thinking = []; self._n = 0
 
-    def _t(self, title, cat, narr, data=None, conf=1.0, icon="🔍"):
+    def _t(self, title, cat, narr, data=None, conf=1.0, icon="○"):
         self._n += 1
         s = ThinkingStep(self._n, title, cat, narr, data or {}, conf, icon)
         self.thinking.append(s); return s
@@ -40,11 +40,11 @@ class DecisionEngine:
 
         # 1. Battery
         if soc > 40: state_msg = "Хэвийн горимд ажиллаж байна."
-        elif soc > 20: state_msg = "⚠️ Нөөц бага — анхааруулга."
-        else: state_msg = "🚨 Эгзэгтэй — хамгийн бага босгод ойрхон."
+        elif soc > 20: state_msg = "△ Нөөц бага — анхааруулга."
+        else: state_msg = "▲ Эгзэгтэй — хамгийн бага босгод ойрхон."
         self._t("Батерейн төлөв үнэлэх", "observation",
             f"Батерей {soc:.1f}% SoC — {usable:.0f} кВтц ашиглах боломжтой, {headroom:.0f} кВтц цэнэглэх зай байна. {state_msg}",
-            {"soc_pct":soc,"usable_kwh":round(usable,1),"headroom_kwh":round(headroom,1)}, icon="🔋")
+            {"soc_pct":soc,"usable_kwh":round(usable,1),"headroom_kwh":round(headroom,1)}, icon="■")
 
         # 2. Solar
         solar_powers = [s["power_kw"] * solar_derate for s in solar_forecast]
@@ -58,12 +58,12 @@ class DecisionEngine:
             f"Маргааш: {solar_total:.0f} кВтц хүлээгдэж байна (P50), хүрээ {p10:.0f}–{p90:.0f} кВтц. "
             f"Оргил: {solar_peak:.0f} кВт. Цаг агаар: {wlabel}. {sol_q}",
             {"p10":round(p10,1),"p50":round(solar_total,1),"p90":round(p90,1)},
-            conf=0.75 if weather.get("condition") in ("partly_cloudy","mostly_cloudy") else 0.88, icon="☀️")
+            conf=0.75 if weather.get("condition") in ("partly_cloudy","mostly_cloudy") else 0.88, icon="●")
 
         if solar_derate < 1.0:
             self._t("Нарны хүчин чадлын хязгаарлалт", "observation",
-                f"⚠️ Нарны хүчин чадал {solar_derate*100:.0f}%-д бууруулсан — үр дүнтэй хүчин чадал {config.solar.capacity_kwp*solar_derate:.0f} кВтп.",
-                {"derate_factor":solar_derate}, conf=0.95, icon="⚙️")
+                f"△ Нарны хүчин чадал {solar_derate*100:.0f}%-д бууруулсан — үр дүнтэй хүчин чадал {config.solar.capacity_kwp*solar_derate:.0f} кВтп.",
+                {"derate_factor":solar_derate}, conf=0.95, icon="▸")
 
         # 3. Load
         load_powers = [l["power_kw"] for l in load_forecast]
@@ -73,18 +73,18 @@ class DecisionEngine:
         else: load_q = "Бүтэн үйлдвэрлэл — хоёр ээлж."
         self._t("Үйлдвэрийн эрэлт тооцоолох", "forecast",
             f"Үйлдвэрийн эрэлт: {load_total:.0f} кВтц нийт, {load_peak:.0f} кВт оргил. {load_q}",
-            {"total_kwh":round(load_total,1),"peak_kw":round(load_peak,1)}, conf=0.85, icon="🏭")
+            {"total_kwh":round(load_total,1),"peak_kw":round(load_peak,1)}, conf=0.85, icon="■")
 
         # 4. Satellite
         if satellite:
             si = self._sat(satellite)
-            self._t("Хиймэл дагуулын мэдээлэл", "analysis", si["narrative"], si["data"], si.get("confidence",.8), icon="🛰️")
+            self._t("Хиймэл дагуулын мэдээлэл", "analysis", si["narrative"], si["data"], si.get("confidence",.8), icon="◆")
 
         # 5. Events
         if events:
             for ev in events:
                 self._t(f"Дохио: {ev.get('type','')}", "observation", ev.get("message",""),
-                    ev, 0.95, icon="⚠️" if ev.get("severity")=="warning" else "🚨" if ev.get("severity")=="critical" else "ℹ️")
+                    ev, 0.95, icon="△" if ev.get("severity")=="warning" else "▲" if ev.get("severity")=="critical" else "○")
 
         # 6. Balance
         gap = load_total - solar_total
@@ -95,7 +95,7 @@ class DecisionEngine:
             bal_msg = f"Дутагдал {gap:.0f} кВтц — батерей эсвэл сүлжээнээс нөхөх шаардлагатай."
         self._t("Энергийн тэнцвэр", "analysis",
             f"{bal_msg} Хамгийн муу (P10): {gap_p:.0f} кВтц зөрүү. Нар эрэлтийн {min(100,solar_total/max(load_total,1)*100):.0f}%-г хангана.",
-            {"gap_p50":round(gap,1),"coverage_pct":round(min(100,solar_total/max(load_total,1)*100),1)}, icon="⚖️")
+            {"gap_p50":round(gap,1),"coverage_pct":round(min(100,solar_total/max(load_total,1)*100),1)}, icon="◇")
 
         # 7. Simulate
         scenarios = self._sim_scenarios(soc, solar_powers, load_powers)
@@ -106,18 +106,18 @@ class DecisionEngine:
             lines.append(f"{lbl}: ${sc.total_cost:.2f}, мин SoC {sc.min_soc:.0f}%, сүлжээ: {sc.grid_events}")
         self._t("Нөхцөл байдлын шинжилгээ", "simulation",
             f"{len(scenarios)} стратеги шинжилсэн. {' | '.join(lines)}",
-            {"scenarios":[{"charge":s.charge_kwh,"cost":round(s.total_cost,2),"min_soc":round(s.min_soc,1),"risk":round(s.risk_score,3)} for s in scenarios]}, icon="🔬")
+            {"scenarios":[{"charge":s.charge_kwh,"cost":round(s.total_cost,2),"min_soc":round(s.min_soc,1),"risk":round(s.risk_score,3)} for s in scenarios]}, icon="◈")
 
         # 8. Multi-day
         if multi_day and len(multi_day)>1:
             poor = sum(1 for d in multi_day if d.get("condition") in ("overcast","stormy","mostly_cloudy","dust_event"))
             good = sum(1 for d in multi_day if d.get("condition") in ("clear","mostly_clear"))
             outlook = ", ".join(WEATHER_MN.get(d.get("condition",""),"?") for d in multi_day[:5])
-            if poor >= 3: ol_msg = f"⚠️ Удаан хугацааны муу нөхцөл — нөөц бүрдүүлэх нь зүйтэй."
+            if poor >= 3: ol_msg = f"△ Удаан хугацааны муу нөхцөл — нөөц бүрдүүлэх нь зүйтэй."
             elif good >= 2: ol_msg = "Таатай төлөв — нар аяндаа нөхнө."
             else: ol_msg = "Холимог — стандарт стратеги."
             self._t("Олон өдрийн төлөв", "analysis", f"Дараагийн {len(multi_day)} өдөр: {outlook}. {ol_msg}",
-                {"poor":poor,"good":good}, conf=0.6, icon="📅")
+                {"poor":poor,"good":good}, conf=0.6, icon="□")
 
         # 9. Optimal
         opt = self._select(scenarios)
@@ -128,7 +128,7 @@ class DecisionEngine:
         self._t("Оновчлолын үр дүн", "decision",
             f"{opt_msg}. Зардал: ${opt.total_cost:.2f}. Хамгийн бага SoC: {opt.min_soc:.0f}%. Эрсдэл: {opt.risk_score:.2f}.",
             {"charge_kwh":round(opt.charge_kwh,1),"cost":round(opt.total_cost,2),"risk":round(opt.risk_score,3)},
-            conf=1-opt.risk_score*0.3, icon="🎯")
+            conf=1-opt.risk_score*0.3, icon="►")
 
         # 10. Health
         if opt.charge_kwh > 5:
@@ -136,7 +136,7 @@ class DecisionEngine:
             cc = opt.charge_kwh * config.battery_cycle_cost_per_kwh
             self._t("Батерейн эрүүл мэндийн нөлөө", "risk",
                 f"Цэнэглэлт {opt.charge_kwh:.0f} кВтц = {eq:.3f} бүтэн мөчлөг. Элэгдлийн зардал: ${cc:.2f}. {'Хүлээн зөвшөөрөгдөхүйц.' if eq<0.3 else 'Нухацтай — зөвшөөрөгдөхүйц гэдгийг баталгаажуулна уу.'}",
-                {"eq_cycles":round(eq,4),"deg_cost":round(cc,2)}, icon="🩺")
+                {"eq_cycles":round(eq,4),"deg_cost":round(cc,2)}, icon="○")
 
         # 11. Summary
         dt = "charge" if opt.charge_kwh > 5 else "hold"
@@ -147,7 +147,7 @@ class DecisionEngine:
             sv = opt.charge_kwh * (config.tariff.peak_rate - config.tariff.off_peak_rate)
             summary = f"Цэнэглэх {opt.charge_kwh:.0f} кВтц (зорилт {opt.target_soc:.0f}%). Нар ({solar_total:.0f} кВтц) эрэлтийг ({load_total:.0f} кВтц) {wlabel} нөхцөлд хангахгүй. Шөнийн хямд үнээр цэнэглэхэд ~${sv:.2f} хэмнэнэ."
         self._t("Зөвлөмж", "decision", summary,
-            {"decision":dt,"confidence":conf}, conf=conf, icon="✅" if dt=="hold" else "⚡")
+            {"decision":dt,"confidence":conf}, conf=conf, icon="✓" if dt=="hold" else "►")
 
         elapsed = (time.time()-start)*1000
         return {

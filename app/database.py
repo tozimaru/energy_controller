@@ -108,6 +108,17 @@ def init_db():
             ("air_quality_pm25", "iot", "PM2.5/PM10 monitoring — particulate matter correlates with irradiance attenuation"),
             ("thermal_ir_sky", "iot", "All-sky infrared camera — sub-minute cloud transit prediction over PV array"),
             ("barometric_sensor", "iot", "On-site barometric pressure — pressure tendency predicts frontal passages"),
+            # Predictive & ML sources
+            ("load_lstm_model", "ml_model", "LSTM load forecasting — 96-step ahead factory demand prediction, trained on 2yr operational history"),
+            ("solar_nowcast_cnn", "ml_model", "CNN solar nowcasting — sky image + satellite fusion for 0-4hr irradiance prediction"),
+            ("anomaly_detector", "ml_model", "Isolation Forest anomaly detection — unsupervised identification of unusual generation/consumption patterns"),
+            # Industrial integration
+            ("bms_modbus", "scada", "Battery Management System — cell-level voltage, temperature, SOH via Modbus TCP/RTU"),
+            ("pv_inverter_api", "scada", "PV inverter telemetry — per-string MPPT data, fault codes, curtailment status via SunSpec"),
+            ("scada_historian", "scada", "Plant historian (OSIsoft PI) — 1s resolution operational data, 5yr rolling archive"),
+            # Advanced grid signals
+            ("carbon_intensity", "grid_signal", "Real-time grid carbon intensity — gCO2/kWh, optimizes for lowest-carbon charging windows"),
+            ("demand_response", "grid_signal", "Utility DR program signals — automated curtailment events, capacity market participation"),
         ]
         for name, stype, desc in sources:
             conn.execute(

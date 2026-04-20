@@ -3,11 +3,6 @@ services:
     build: .
     ports:
       - "8000:8000"
-    env_file:
-      - backend/.env
-    volumes:
-      - bess-data:/app/data
+    environment:
+      - LLM_API_KEY=${LLM_API_KEY:-}
     restart: unless-stopped
-
-volumes:
-  bess-data:
